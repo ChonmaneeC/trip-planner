@@ -24,3 +24,52 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root[data-theme="light"] {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f3f4f6;
+  --bg-tertiary: #e5e7eb;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --text-tertiary: #9ca3af;
+  --border-primary: #e5e7eb;
+  --border-secondary: #d1d5db;
+}
+
+:root[data-theme="dark"] {
+  --bg-primary: #0c0e1a;
+  --bg-secondary: #1a1d2e;
+  --bg-tertiary: #262a3f;
+  --text-primary: #ffffff;
+  --text-secondary: #9ca3af;
+  --text-tertiary: #6b7280;
+  --border-primary: #262a3f;
+  --border-secondary: #374151;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.bg-primary { background-color: var(--bg-primary); }
+.bg-secondary { background-color: var(--bg-secondary); }
+.bg-tertiary { background-color: var(--bg-tertiary); }
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.border-primary { border-color: var(--border-primary); }
+
+/* Light mode overrides */
+[data-theme="light"] .bg-gray-950 { background-color: #ffffff; }
+[data-theme="light"] .bg-gray-900 { background-color: #f9fafb; }
+[data-theme="light"] .bg-gray-800 { background-color: #f3f4f6; }
+[data-theme="light"] .border-gray-800 { border-color: #e5e7eb; }
+[data-theme="light"] .border-gray-700 { border-color: #d1d5db; }
+[data-theme="light"] .text-white { color: #111827; }
+[data-theme="light"] .text-gray-400 { color: #6b7280; }
+[data-theme="light"] .text-gray-500 { color: #9ca3af; }
