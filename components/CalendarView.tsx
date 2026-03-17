@@ -1,8 +1,8 @@
 'use client'
 import { useState } from 'react'
 
-const MONTHS_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม']
-const DAYS_SHORT = ['อา','จ','อ','พ','พฤ','ศ','ส']
+const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December']
+const DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 
 type CalendarViewProps = {
   members: any[]
@@ -16,7 +16,7 @@ export default function CalendarView({ members, availability, selectedMonths }: 
 
   if (selectedMonths.length === 0) return null
 
-  // คำนวณวันที่ดี/พอใช้ได้ ทุกเดือน
+  // Calculate good/acceptable dates for each month
   const allBestDays: Array<{ date: string, available: string[], unavailable: string[], tentative: string[] }> = []
   const allOkayDays: Array<{ date: string, available: string[], unavailable: string[], tentative: string[] }> = []
 
@@ -39,7 +39,7 @@ export default function CalendarView({ members, availability, selectedMonths }: 
           availableMembers.push(name)
         } else if (status === 'afternoon' || status === 'morning' || status === 'evening') {
           availableCount += 0.5
-          availableMembers.push(`${name} (${status === 'morning' ? 'เช้า' : status === 'afternoon' ? 'บ่าย' : 'เย็น'})`)
+          availableMembers.push(`${name} (${status === 'morning' ? 'morning' : status === 'afternoon' ? 'afternoon' : 'evening'})`)
         } else if (status === 'tentative') {
           availableCount += 0.5
           tentativeMembers.push(name)
@@ -79,7 +79,7 @@ export default function CalendarView({ members, availability, selectedMonths }: 
         availableMembers.push(name)
       } else if (status === 'afternoon' || status === 'morning' || status === 'evening') {
         score += 0.5
-        availableMembers.push(`${name} (${status === 'morning' ? 'เช้า' : status === 'afternoon' ? 'บ่าย' : 'เย็น'})`)
+        availableMembers.push(`${name} (${status === 'morning' ? 'morning' : status === 'afternoon' ? 'afternoon' : 'evening'})`)
       } else if (status === 'tentative') {
         score += 0.5
         tentativeMembers.push(name)
@@ -106,13 +106,13 @@ export default function CalendarView({ members, availability, selectedMonths }: 
 
   function formatDate(dateStr: string) {
     const [y, m, d] = dateStr.split('-')
-    return `${parseInt(d)} ${MONTHS_TH[parseInt(m) - 1]}`
+    return `${parseInt(d)} ${MONTHS_EN [parseInt(m) - 1]}`
   }
 
   return (
     <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 mb-6">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-white">📅 ปฏิทินวันว่าง</h2>
+        <h2 className="text-xl font-bold text-white">📅 Calendar</h2>
         
         <div className="flex items-center gap-4">
           <button
@@ -124,7 +124,7 @@ export default function CalendarView({ members, availability, selectedMonths }: 
           </button>
           
           <div className="text-white font-semibold min-w-[180px] text-center">
-            {MONTHS_TH[month]} {year + 543}
+            {MONTHS_EN[month]} {year + 543}
           </div>
           
           <button
@@ -140,15 +140,15 @@ export default function CalendarView({ members, availability, selectedMonths }: 
       <div className="flex gap-3 mb-4 flex-wrap text-xs">
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 rounded bg-green-500"></div>
-          <span className="text-gray-400">ทุกคนว่าง (80%+)</span>
+          <span className="text-gray-400">Everyone Available (80%+)</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 rounded bg-yellow-500"></div>
-          <span className="text-gray-400">ส่วนใหญ่ว่าง (50-80%)</span>
+          <span className="text-gray-400">Most Available (50-80%)</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="w-4 h-4 rounded bg-red-500"></div>
-          <span className="text-gray-400">ว่างน้อย (&lt;50%)</span>
+          <span className="text-gray-400">Least Available (&lt;50%)</span>
         </div>
       </div>
 
@@ -210,7 +210,7 @@ export default function CalendarView({ members, availability, selectedMonths }: 
           
           {dayScores[parseInt(selectedDate.split('-')[2])].available.length > 0 && (
             <div className="mb-2">
-              <div className="text-xs text-green-400 font-semibold mb-1">✓ ว่าง:</div>
+              <div className="text-xs text-green-400 font-semibold mb-1">✓ Available:</div>
               <div className="text-sm text-gray-300">
                 {dayScores[parseInt(selectedDate.split('-')[2])].available.join(', ')}
               </div>
@@ -219,7 +219,7 @@ export default function CalendarView({ members, availability, selectedMonths }: 
 
           {dayScores[parseInt(selectedDate.split('-')[2])].tentative.length > 0 && (
             <div className="mb-2">
-              <div className="text-xs text-yellow-400 font-semibold mb-1">? ดูก่อน:</div>
+              <div className="text-xs text-yellow-400 font-semibold mb-1">? Tentative:</div>
               <div className="text-sm text-gray-300">
                 {dayScores[parseInt(selectedDate.split('-')[2])].tentative.join(', ')}
               </div>
@@ -228,7 +228,7 @@ export default function CalendarView({ members, availability, selectedMonths }: 
 
           {dayScores[parseInt(selectedDate.split('-')[2])].unavailable.length > 0 && (
             <div>
-              <div className="text-xs text-red-400 font-semibold mb-1">✗ ไม่ว่าง:</div>
+              <div className="text-xs text-red-400 font-semibold mb-1">✗ Unavailable:</div>
               <div className="text-sm text-gray-300">
                 {dayScores[parseInt(selectedDate.split('-')[2])].unavailable.join(', ')}
               </div>
@@ -240,7 +240,7 @@ export default function CalendarView({ members, availability, selectedMonths }: 
       {allBestDays.length > 0 && (
         <div className="mb-4 p-4 bg-green-500/10 border border-green-500/30 rounded-xl">
           <div className="text-sm font-semibold text-green-400 mb-2">
-            ✨ วันที่ทุกคนว่าง ({allBestDays.length} วัน)
+            ✨ A day when everyone is free ({allBestDays.length} days)
           </div>
           <div className="flex flex-wrap gap-2">
             {allBestDays.map(({ date }) => (
@@ -259,7 +259,7 @@ export default function CalendarView({ members, availability, selectedMonths }: 
       {allOkayDays.length > 0 && (
         <div className="mb-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl">
           <div className="text-sm font-semibold text-yellow-400 mb-2">
-            👌 วันที่พอใช้ได้ ({allOkayDays.length} วัน)
+            👌 A day when most are available ({allOkayDays.length} days)
           </div>
           <div className="flex flex-wrap gap-2">
             {allOkayDays.map(({ date, unavailable, tentative }) => (
@@ -270,7 +270,7 @@ export default function CalendarView({ members, availability, selectedMonths }: 
               >
                 {formatDate(date)}
                 <span className="text-xs ml-1 text-yellow-300">
-                  {[...unavailable, ...tentative.map(n => `${n} ดูก่อน`)].join(', ')}
+                  {[...unavailable, ...tentative.map(n => `${n} tentative`)].join(', ')}
                 </span>
               </button>
             ))}
@@ -281,11 +281,11 @@ export default function CalendarView({ members, availability, selectedMonths }: 
       <div className="grid grid-cols-3 gap-3 text-center">
         <div className="bg-gray-800 border border-gray-700 rounded-lg p-3">
           <div className="text-2xl font-bold text-green-400">{allBestDays.length}</div>
-          <div className="text-xs text-gray-400">วันที่ดีมาก</div>
+          <div className="text-xs text-gray-400">Days when everyone is free</div>
         </div>
         <div className="bg-gray-800 border border-gray-700 rounded-lg p-3">
           <div className="text-2xl font-bold text-yellow-400">{allOkayDays.length}</div>
-          <div className="text-xs text-gray-400">วันที่พอใช้</div>
+          <div className="text-xs text-gray-400">Days when most are available</div>
         </div>
         <div className="bg-gray-800 border border-gray-700 rounded-lg p-3">
           <div className="text-2xl font-bold text-gray-400">
@@ -293,7 +293,7 @@ export default function CalendarView({ members, availability, selectedMonths }: 
               sum + new Date(year, month + 1, 0).getDate(), 0
             ) - allBestDays.length - allOkayDays.length}
           </div>
-          <div className="text-xs text-gray-400">วันอื่นๆ</div>
+          <div className="text-xs text-gray-400">Other days</div>
         </div>
       </div>
     </div>

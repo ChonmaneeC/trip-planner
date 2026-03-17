@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
-const MONTHS_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม']
+const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December']
 
 type TripPollProps = {
   tripId: string
@@ -134,9 +134,9 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
         const name = member.profiles?.display_name || 'Unknown'
         
         if (status === 'unavailable' || !status) {
-          issues.push({ date: dateStr, member: name, status: 'ไม่ว่าง' })
+          issues.push({ date: dateStr, member: name, status: 'unavailable' })
         } else if (status === 'tentative') {
-          issues.push({ date: dateStr, member: name, status: 'ดูก่อน' })
+          issues.push({ date: dateStr, member: name, status: 'tentative' })
         }
       })
     }
@@ -148,7 +148,7 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
     const consecutiveSets = findConsecutiveDates()
     
     if (consecutiveSets.length === 0) {
-      alert('ไม่พบวันที่ติดกันที่เหมาะสม กรุณาเปลี่ยนจำนวนวัน')
+      alert('No suitable consecutive dates found. Please change the number of days.')
       return
     }
 
@@ -168,12 +168,12 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
       loadPoll()
     } catch (err: any) {
       console.error('Create poll error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'An error occurred while creating the poll')
     }
   }
 
   function openFinalizeModal() {
-    // เลือกตัวเลือกที่ได้คะแนนสูงสุดทั้งหมดเป็นค่าเริ่มต้น
+    // Select all the highest-scoring options as the default
     const pollDates = poll?.poll_dates || []
     const voteCount: { [date: string]: number } = {}
     votes.forEach(vote => {
@@ -183,7 +183,7 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
     const maxVotes = Math.max(...pollDates.map((d: string) => voteCount[d] || 0), 0)
     const topDates = pollDates.filter((d: string) => voteCount[d] === maxVotes)
     
-    // แปลงเป็น array ของวันทั้งหมด
+    // Convert to an array of all dates.
     const duration = poll?.trip_duration || 1
     const allDates: string[] = []
     topDates.forEach((startDate: string) => {
@@ -203,7 +203,7 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
 
   async function finalizeTrip() {
     if (selectedDatesForFinalize.length === 0) {
-      alert('กรุณาเลือกวันอย่างน้อย 1 วัน')
+      alert('Please select at least 1 day to finalize the trip.')
       return
     }
 
@@ -219,11 +219,11 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
 
       if (error) throw error
 
-      alert('สรุปผลสำเร็จ! 🎉')
+      alert('Trip finalized successfully! 🎉')
       window.location.reload()
     } catch (err: any) {
       console.error('Finalize error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'An error occurred while finalizing the trip')
       setFinalizing(false)
     }
   }
@@ -257,12 +257,12 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
       loadPoll()
     } catch (err: any) {
       console.error('Vote error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'An error occurred while submitting your vote')
     }
   }
 
   async function deletePoll() {
-    if (!confirm('ลบโพลล์นี้?')) return
+    if (!confirm('Delete this poll?')) return
 
     try {
       const { error } = await supabase
@@ -274,13 +274,13 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
       loadPoll()
     } catch (err: any) {
       console.error('Delete poll error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'An error occurred while deleting the poll')
     }
   }
 
   function formatDate(dateStr: string) {
     const [y, m, d] = dateStr.split('-')
-    return `${parseInt(d)} ${MONTHS_TH[parseInt(m) - 1]}`
+    return `${parseInt(d)} ${MONTHS_EN[parseInt(m) - 1]}`
   }
 
   function formatDateRange(startDate: string, duration: number) {
@@ -304,10 +304,10 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
     const allSelected = dates.every(d => selectedDatesForFinalize.includes(d))
     
     if (allSelected) {
-      // ลบทั้งหมด
+      // deselect all
       setSelectedDatesForFinalize(prev => prev.filter(d => !dates.includes(d)))
     } else {
-      // เพิ่มทั้งหมด
+      // select all
       setSelectedDatesForFinalize(prev => {
         const newDates = [...prev]
         dates.forEach(d => {
@@ -349,7 +349,7 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
   return (
     <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-6">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-white">🗳️ โหวตวันจัดทริป</h2>
+        <h2 className="text-xl font-bold text-white">🗳️ Vote for the trip date</h2>
         {isOwner && (
           <div className="flex gap-2">
             {poll && allMembersVoted && (
@@ -357,7 +357,7 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
                 onClick={openFinalizeModal}
                 className="text-sm bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg font-semibold hover:opacity-90 transition-opacity"
               >
-                ✓ สรุปผล
+                ✓ Finalize Results
               </button>
             )}
             {poll && (
@@ -365,14 +365,14 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
                 onClick={deletePoll}
                 className="text-sm bg-red-500/20 border border-red-500/30 text-red-400 px-3 py-1.5 rounded-lg hover:bg-red-500/30 transition-colors"
               >
-                ลบโพลล์
+                Delete Poll
               </button>
             )}
             <button
               onClick={() => setShowCreatePoll(!showCreatePoll)}
               className="text-sm bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-4 py-2 rounded-lg font-semibold hover:opacity-90 transition-opacity"
             >
-              {poll ? 'แก้ไขโพลล์' : '+ สร้างโพลล์'}
+              {poll ? 'Edit Poll' : '+ Create Poll'}
             </button>
           </div>
         )}
@@ -380,10 +380,10 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
 
       {showCreatePoll && isOwner && (
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 mb-4">
-          <h3 className="text-sm font-semibold text-white mb-3">ตั้งค่าโพลล์</h3>
+          <h3 className="text-sm font-semibold text-white mb-3">Set up a poll</h3>
           
           <div className="mb-4">
-            <label className="block text-xs text-gray-400 mb-2">จำนวนวันที่ต้องการไป</label>
+            <label className="block text-xs text-gray-400 mb-2">Number of days you want to go</label>
             <input
               type="number"
               min="1"
@@ -393,7 +393,7 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
               className="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white"
             />
             <div className="text-xs text-gray-500 mt-1">
-              ระบบจะหาชุดวันที่ติดกันที่เหมาะสมให้โดยอัตโนมัติ
+              The system will automatically find the most suitable consecutive days based on members' availability.
             </div>
           </div>
 
@@ -402,13 +402,13 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
               onClick={() => setShowCreatePoll(false)}
               className="flex-1 bg-gray-700 text-white py-2 rounded-lg hover:bg-gray-600 transition-colors"
             >
-              ยกเลิก
+              Cancel
             </button>
             <button
               onClick={createPoll}
               className="flex-1 bg-green-500 text-white py-2 rounded-lg font-semibold hover:bg-green-600 transition-colors"
             >
-              {poll ? 'อัพเดทโพลล์' : 'สร้างโพลล์'}
+              {poll ? 'Update Poll' : 'Create Poll'}
             </button>
           </div>
         </div>
@@ -417,13 +417,13 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
       {poll && pollDates.length > 0 ? (
         <div>
           <div className="text-sm text-gray-400 mb-3">
-            ทริป {duration} วัน • โหวตได้มากกว่า 1 ตัวเลือก • {new Set(votes.map(v => v.user_id)).size} / {members.length} คนโหวตแล้ว
+            Trip {duration} days • Can vote for more than one option • {new Set(votes.map(v => v.user_id)).size} / {members.length} people have voted
           </div>
 
           {allMembersVoted && hasAnyIssues && (
             <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 mb-4">
               <div className="text-sm font-semibold text-red-400 mb-2">
-                ⚠️ ผลโหวตไม่ชัดเจนเนื่องจากมีปัญหาด้านความว่าง
+                ⚠️ The voting results were inconclusive due to availability issues
               </div>
               {topVotedDates.map(date => {
                 const issues = issuesPerOption[date]
@@ -437,7 +437,7 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
                     <div className="text-xs text-gray-300 space-y-1 ml-2">
                       {issues.map((issue, i) => (
                         <div key={i}>
-                          • วันที่ {formatDate(issue.date)}: {issue.member} {issue.status}
+                          • Date {formatDate(issue.date)}: {issue.member} {issue.status}
                         </div>
                       ))}
                     </div>
@@ -445,7 +445,7 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
                 )
               })}
               <div className="text-xs text-gray-400 mt-3 pt-2 border-t border-red-500/20">
-                คุณสามารถสรุปผลได้ แต่แนะนำให้แก้ไขความว่างก่อน
+                You can finalize the results, but it's recommended to resolve availability issues first.
               </div>
             </div>
           )}
@@ -482,7 +482,7 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
                         {isWinning && votes > 0 && (hasIssue ? ' ⚠️' : ' 🏆')}
                       </div>
                       <div className="text-sm text-gray-400">
-                        {votes} / {members.length} คน ({Math.round(percentage)}%)
+                        {votes} / {members.length} people ({Math.round(percentage)}%)
                       </div>
                     </div>
                     <button
@@ -493,7 +493,7 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
                           : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
                       }`}
                     >
-                      {iVoted ? '✓ โหวตแล้ว' : 'โหวต'}
+                      {iVoted ? '✓ Voted' : 'Vote'}
                     </button>
                   </div>
 
@@ -512,13 +512,13 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
 
                   {voters.length > 0 && (
                     <div className="text-xs text-gray-500">
-                      โหวตโดย: {voters.join(', ')}
+                      Voted by: {voters.join(', ')}
                     </div>
                   )}
 
                   {hasIssue && (
                     <div className="text-xs text-red-300 bg-red-500/10 rounded px-2 py-1 mt-2">
-                      มีคนไม่ว่าง/ดูก่อน ในช่วงนี้
+                      There are people unavailable/did not respond during this period
                     </div>
                   )}
                 </div>
@@ -529,9 +529,9 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
       ) : (
         <div className="text-center py-12 text-gray-400">
           <div className="text-6xl mb-4">🗳️</div>
-          <p className="mb-2">ยังไม่มีโพลล์</p>
+          <p className="mb-2">No poll available</p>
           {isOwner && (
-            <p className="text-sm">กดปุ่ม "สร้างโพลล์" เพื่อให้ทุกคนโหวตวันจัดทริปกัน</p>
+            <p className="text-sm">Click the "Create Poll" button to let everyone vote on trip dates</p>
           )}
         </div>
       )}
@@ -540,9 +540,9 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
       {showFinalizeModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => setShowFinalizeModal(false)}>
           <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <h2 className="text-xl font-bold text-white mb-4">เลือกวันที่จะจัดทริป</h2>
+            <h2 className="text-xl font-bold text-white mb-4">Select Dates for the Trip</h2>
             <p className="text-sm text-gray-400 mb-4">
-              เลือก/ยกเลิกวันที่ต้องการ (สามารถเลือกได้หลายช่วง)
+              Select/cancel dates you want (you can select multiple ranges)
             </p>
 
             <div className="space-y-3 mb-6">
@@ -550,7 +550,7 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
                 const votes = voteCount[startDate] || 0
                 const duration = poll?.trip_duration || 1
                 
-                // เช็คว่าช่วงนี้เลือกหมดหรือยัง
+                // Check if this range is fully selected
                 const dates: string[] = []
                 for (let i = 0; i < duration; i++) {
                   const d = new Date(startDate)
@@ -575,7 +575,7 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
                           {formatDateRange(startDate, duration)}
                         </div>
                         <div className="text-xs text-gray-400">
-                          {votes} คนโหวต
+                          {votes} Voters
                         </div>
                       </div>
                       <div className={`text-2xl ${allSelected ? 'text-purple-400' : 'text-gray-600'}`}>
@@ -588,9 +588,9 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
             </div>
 
             <div className="bg-gray-800 rounded-xl p-3 mb-4">
-              <div className="text-sm text-gray-400 mb-1">จำนวนวันที่เลือก:</div>
+              <div className="text-sm text-gray-400 mb-1">Number of Selected Days:</div>
               <div className="text-xl font-bold text-purple-400">
-                {selectedDatesForFinalize.length} วัน
+                {selectedDatesForFinalize.length} days
               </div>
             </div>
 
@@ -602,14 +602,14 @@ export default function TripPoll({ tripId, currentUserId, isOwner, members, avai
                 }}
                 className="flex-1 bg-gray-800 border border-gray-700 text-white py-3 rounded-xl font-semibold hover:bg-gray-700 transition-colors"
               >
-                ยกเลิก
+                Cancel
               </button>
               <button
                 onClick={finalizeTrip}
                 disabled={finalizing || selectedDatesForFinalize.length === 0}
                 className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                {finalizing ? 'กำลังสรุป...' : `✓ สรุปผล (${selectedDatesForFinalize.length} วัน)`}
+                {finalizing ? 'Finalizing...' : `✓ Finalize (${selectedDatesForFinalize.length} days)`}
               </button>
             </div>
           </div>

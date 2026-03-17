@@ -25,8 +25,8 @@ export default function LoginPage() {
       <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 w-full max-w-md">
         <div className="text-center mb-8">
           <div className="text-4xl mb-2">🌴</div>
-          <h1 className="text-2xl font-bold text-white">ไปเที่ยวกัน!</h1>
-          <p className="text-gray-400 text-sm mt-1">เข้าสู่ระบบเพื่อจัดทริป</p>
+          <h1 className="text-2xl font-bold text-white">Let's plan a trip</h1>
+          <p className="text-gray-400 text-sm mt-1">Sign in to create a trip</p>
         </div>
 
         <div className="space-y-4">
@@ -64,13 +64,13 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-bold py-3 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50"
           >
-            {loading ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}
+            {loading ? 'Signing in...' : 'Sign in'}
           </button>
 
           <p className="text-center text-gray-400 text-sm">
-            ยังไม่มีบัญชี?{' '}
+            Don't have an account?{' '}
             <Link href="/register" className="text-blue-400 hover:text-blue-300 font-semibold">
-              สมัครเลย
+              Sign up
             </Link>
           </p>
         </div>

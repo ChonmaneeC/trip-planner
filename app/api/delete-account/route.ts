@@ -10,7 +10,7 @@ export async function POST() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    // ลบ profile (จะทำให้ข้อมูลอื่นถูกลบตาม cascade)
+    // Delete profile (this will delete other data in a cascade)
     const { error: profileError } = await supabase
       .from('profiles')
       .delete()
@@ -18,7 +18,7 @@ export async function POST() {
 
     if (profileError) throw profileError
 
-    // ลบ user account ใน auth
+    // Delete user account in auth
     const { error: authError } = await supabase.auth.admin.deleteUser(user.id)
     
     if (authError) throw authError

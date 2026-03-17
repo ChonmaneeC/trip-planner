@@ -27,13 +27,13 @@ export default function JoinTripPage() {
     try {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
-        // ยังไม่ login ให้ redirect ไป login พร้อม callback
+        // If not logged in, redirect to login with a callback
         router.push(`/login?redirect=/join/${inviteCode}`)
         return
       }
       setCurrentUser(user)
 
-      // หาทริปจาก invite code
+      // Find a trip using the invite code
       const { data: tripData, error: tripError } = await supabase
         .from('trips')
         .select('*, profiles!trips_owner_id_fkey(display_name)')
@@ -41,14 +41,14 @@ export default function JoinTripPage() {
         .single()
 
       if (tripError || !tripData) {
-        setError('ไม่พบทริปนี้ รหัสเชิญอาจไม่ถูกต้อง')
+        setError('Trip not found. The invite code may be incorrect.')
         setLoading(false)
         return
       }
 
       setTrip(tripData)
 
-      // เช็คว่าเป็นสมาชิกอยู่แล้วหรือยัง
+      // Check if the user is already a member of the trip
       const { data: memberData } = await supabase
         .from('trip_members')
         .select('*')
@@ -63,7 +63,7 @@ export default function JoinTripPage() {
       setLoading(false)
     } catch (err) {
       console.error('Load error:', err)
-      setError('เกิดข้อผิดพลาด')
+      setError('An error occurred')
       setLoading(false)
     }
   }
@@ -74,7 +74,7 @@ export default function JoinTripPage() {
     setError('')
 
     try {
-      // เพิ่มตัวเองเป็นสมาชิก
+      // Add yourself as a member
       const { error: memberError } = await supabase
         .from('trip_members')
         .insert({
@@ -84,7 +84,7 @@ export default function JoinTripPage() {
 
       if (memberError) {
         if (memberError.code === '23505') {
-          setError('คุณเป็นสมาชิกอยู่แล้ว')
+          setError('You are already a member')
         } else {
           throw memberError
         }
@@ -92,7 +92,7 @@ export default function JoinTripPage() {
         return
       }
 
-      // สร้าง notification แจ้งเจ้าของทริป
+      // Create notification to notify the trip owner
       const { data: profile } = await supabase
         .from('profiles')
         .select('display_name')
@@ -105,14 +105,14 @@ export default function JoinTripPage() {
           user_id: trip.owner_id,
           trip_id: trip.id,
           type: 'member_joined',
-          message: `${profile?.display_name || 'มีคน'} เข้าร่วมทริป "${trip.name}" แล้ว`
+          message: `${profile?.display_name || 'Someone'} has joined the trip "${trip.name}"`
         })
 
-      // ไปหน้าทริป
+      // Redirect to the trip page
       router.push(`/trips/${trip.id}`)
     } catch (err: any) {
       console.error('Join error:', err)
-      setError(err.message || 'เกิดข้อผิดพลาด')
+      setError(err.message || 'An error occurred while joining the trip')
       setJoining(false)
     }
   }
@@ -120,7 +120,7 @@ export default function JoinTripPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="text-white">กำลังโหลด...</div>
+        <div className="text-white">Loading...</div>
       </div>
     )
   }
@@ -130,13 +130,13 @@ export default function JoinTripPage() {
       <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 max-w-md w-full text-center">
           <div className="text-6xl mb-4">❌</div>
-          <h2 className="text-xl font-bold text-white mb-2">ไม่พบทริปนี้</h2>
+          <h2 className="text-xl font-bold text-white mb-2">Trip not found</h2>
           <p className="text-gray-400 mb-6">{error}</p>
           <Link
             href="/dashboard"
             className="inline-block bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity"
           >
-            กลับไปหน้าหลัก
+            Back to Dashboard
           </Link>
         </div>
       </div>
@@ -148,13 +148,13 @@ export default function JoinTripPage() {
       <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 max-w-md w-full text-center">
           <div className="text-6xl mb-4">✅</div>
-          <h2 className="text-xl font-bold text-white mb-2">คุณเป็นสมาชิกอยู่แล้ว</h2>
-          <p className="text-gray-400 mb-6">คุณอยู่ในทริป "{trip.name}" อยู่แล้ว</p>
+          <h2 className="text-xl font-bold text-white mb-2">You are already a member</h2>
+          <p className="text-gray-400 mb-6">You are already in the trip "{trip.name}"</p>
           <Link
             href={`/trips/${trip.id}`}
             className="inline-block bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity"
           >
-            ไปที่ทริป
+            Go to Trip
           </Link>
         </div>
       </div>
@@ -166,15 +166,15 @@ export default function JoinTripPage() {
       <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 max-w-md w-full">
         <div className="text-center mb-6">
           <div className="text-6xl mb-4">🌴</div>
-          <h1 className="text-2xl font-bold text-white mb-2">คุณได้รับเชิญ!</h1>
-          <p className="text-gray-400 text-sm">เข้าร่วมทริปกับเพื่อนของคุณ</p>
+          <h1 className="text-2xl font-bold text-white mb-2">You are invited!</h1>
+          <p className="text-gray-400 text-sm">Join the trip with your friends</p>
         </div>
 
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-6 mb-6">
-          <div className="text-sm text-gray-400 mb-1">ชื่อทริป</div>
+          <div className="text-sm text-gray-400 mb-1">Trip Name</div>
           <div className="text-xl font-bold text-white mb-4">{trip.name}</div>
-          
-          <div className="text-sm text-gray-400 mb-1">เจ้าของทริป</div>
+
+          <div className="text-sm text-gray-400 mb-1">Trip Owner</div>
           <div className="text-white">{trip.profiles?.display_name || 'Unknown'}</div>
         </div>
 
@@ -189,14 +189,14 @@ export default function JoinTripPage() {
             href="/dashboard"
             className="flex-1 bg-gray-800 border border-gray-700 text-white py-3 rounded-xl font-semibold hover:bg-gray-750 transition-colors text-center"
           >
-            ไม่เอาดีกว่า
+            Decline
           </Link>
           <button
             onClick={joinTrip}
             disabled={joining}
             className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
           >
-            {joining ? 'กำลังเข้าร่วม...' : 'เข้าร่วมทริป ✨'}
+            {joining ? 'Joining...' : 'Join Trip ✨'}
           </button>
         </div>
       </div>

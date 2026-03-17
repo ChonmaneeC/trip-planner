@@ -19,12 +19,12 @@ export default function DeleteTripButton({ tripId, tripName }: { tripId: string,
 
       if (error) throw error
 
-      // Refresh หน้า
+      // Refresh page to reflect changes
       router.refresh()
       setShowConfirm(false)
     } catch (err: any) {
       console.error('Delete error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'error deleting trip')
       setDeleting(false)
     }
   }
@@ -38,7 +38,7 @@ export default function DeleteTripButton({ tripId, tripName }: { tripId: string,
           setShowConfirm(true)
         }}
         className="opacity-0 group-hover:opacity-100 transition-opacity bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 text-red-400 p-2 rounded-lg text-xs font-semibold"
-        title="ลบทริป"
+        title="Delete Trip"
       >
         🗑️
       </button>
@@ -60,11 +60,11 @@ export default function DeleteTripButton({ tripId, tripName }: { tripId: string,
               e.stopPropagation()
             }}
           >
-            <h2 className="text-xl font-bold text-white mb-2">ลบทริปนี้?</h2>
+            <h2 className="text-xl font-bold text-white mb-2">Delete this trip?</h2>
             <p className="text-gray-400 mb-6">
-              คุณแน่ใจหรือไม่ที่จะลบทริป "<span className="text-white font-semibold">{tripName}</span>"? 
+              Are you sure you want to delete the trip "<span className="text-white font-semibold">{tripName}</span>"? 
               <br />
-              <span className="text-red-400">ข้อมูลทั้งหมดจะถูกลบและไม่สามารถกู้คืนได้</span>
+              <span className="text-red-400">All data will be deleted and cannot be recovered</span>
             </p>
             <div className="flex gap-3">
               <button
@@ -76,7 +76,7 @@ export default function DeleteTripButton({ tripId, tripName }: { tripId: string,
                 disabled={deleting}
                 className="flex-1 bg-gray-800 border border-gray-700 text-white py-2 rounded-xl font-semibold hover:bg-gray-700 transition-colors disabled:opacity-50"
               >
-                ยกเลิก
+                Cancel
               </button>
               <button
                 onClick={(e) => {
@@ -87,7 +87,7 @@ export default function DeleteTripButton({ tripId, tripName }: { tripId: string,
                 disabled={deleting}
                 className="flex-1 bg-gradient-to-r from-red-500 to-red-600 text-white py-2 rounded-xl font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                {deleting ? 'กำลังลบ...' : 'ลบทริป'}
+                {deleting ? 'Deleting...' : 'Delete Trip'}
               </button>
             </div>
           </div>

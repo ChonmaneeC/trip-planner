@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
-const MONTHS_TH = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม']
-const DAYS_TH = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์']
+const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December']
+const DAYS_EN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
 
 type TripSummaryProps = {
   tripId: string
@@ -36,7 +36,7 @@ export default function TripSummary({ tripId, isOwner }: TripSummaryProps) {
   }
 
   async function clearSummary() {
-    if (!confirm('ยกเลิกผลสรุปและเปิดโหวตใหม่?')) return
+    if (!confirm('Cancel summary and reopen voting?')) return
 
     try {
       const { error } = await supabase
@@ -51,7 +51,7 @@ export default function TripSummary({ tripId, isOwner }: TripSummaryProps) {
       window.location.reload()
     } catch (err: any) {
       console.error('Clear error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'An error occurred')
     }
   }
 
@@ -61,17 +61,17 @@ export default function TripSummary({ tripId, isOwner }: TripSummaryProps) {
     const m = date.getMonth()
     const y = date.getFullYear()
     const dow = date.getDay()
-    return `${DAYS_TH[dow]}ที่ ${d} ${MONTHS_TH[m]} ${y + 543}`
+    return `${DAYS_EN[dow]}, ${d} ${MONTHS_EN[m]} ${y}`
   }
 
   function formatShortDate(dateStr: string) {
     const date = new Date(dateStr)
     const d = date.getDate()
     const m = date.getMonth()
-    return `${d} ${MONTHS_TH[m]}`
+    return `${d} ${MONTHS_EN[m]}`
   }
 
-  // แปลง array ของวันเป็นช่วงวัน
+  // Convert an array of days to a date range
   function groupConsecutiveDates(dates: string[]) {
     if (!dates || dates.length === 0) return []
     
@@ -107,20 +107,20 @@ export default function TripSummary({ tripId, isOwner }: TripSummaryProps) {
     <div className="bg-gradient-to-br from-purple-500/20 to-pink-500/20 border-2 border-purple-500 rounded-2xl p-6 mb-6">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-bold text-white flex items-center gap-2">
-          🎉 ผลสรุปวันจัดทริป
+          🎉 Trip Summary
         </h2>
         {isOwner && (
           <button
             onClick={clearSummary}
             className="text-sm bg-gray-800/50 border border-gray-700 text-gray-300 px-3 py-1.5 rounded-lg hover:bg-gray-700 transition-colors"
           >
-            ยกเลิกผล
+            Cancel Summary
           </button>
         )}
       </div>
 
       <div className="bg-gray-900/50 rounded-xl p-4 mb-3">
-        <div className="text-sm text-gray-400 mb-3">วันที่จัดทริป (รวม {totalDays} วัน)</div>
+        <div className="text-sm text-gray-400 mb-3">Trip Dates (Total {totalDays} days)</div>
         
         <div className="space-y-2">
           {dateGroups.map((group, idx) => {
@@ -140,10 +140,10 @@ export default function TripSummary({ tripId, isOwner }: TripSummaryProps) {
                       {formatDate(group.start)}
                     </div>
                     <div className="text-base font-semibold text-purple-400">
-                      ถึง {formatDate(group.end)}
+                      to {formatDate(group.end)}
                     </div>
                     <div className="text-xs text-gray-400 mt-1">
-                      {days} วัน {days - 1} คืน
+                      {days} days {days - 1} nights
                     </div>
                   </>
                 )}
@@ -154,7 +154,7 @@ export default function TripSummary({ tripId, isOwner }: TripSummaryProps) {
       </div>
 
       <div className="text-xs text-gray-500">
-        สรุปเมื่อ {new Date(trip.finalized_at).toLocaleString('th-TH', {
+        Summary created on {new Date(trip.finalized_at).toLocaleString('en-US', {
           year: 'numeric',
           month: 'long',
           day: 'numeric',

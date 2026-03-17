@@ -48,12 +48,12 @@ export default function NotificationsPage() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
 
-      // เพิ่มเป็นสมาชิก
+      // Add as a member
       await supabase
         .from('trip_members')
         .insert({ trip_id: tripId, user_id: user.id })
 
-      // ดึงข้อมูลทริปและชื่อผู้ใช้
+      // Fetch trip and user information for notification message
       const { data: trip } = await supabase
         .from('trips')
         .select('owner_id, name')
@@ -66,7 +66,7 @@ export default function NotificationsPage() {
         .eq('id', user.id)
         .single()
 
-      // ส่ง notification กลับไปหาเจ้าของทริป
+      // Send notification back to the trip owner
       if (trip) {
         await supabase
           .from('notifications')
@@ -74,11 +74,11 @@ export default function NotificationsPage() {
             user_id: trip.owner_id,
             trip_id: tripId,
             type: 'member_joined',
-            message: `${profile?.display_name || 'มีคน'} ยอมรับเข้าร่วมทริป "${trip.name}" แล้ว`
+            message: `${profile?.display_name || 'Someone'} has accepted the trip invitation to "${trip.name}"`
           })
       }
 
-      // ทำเครื่องหมายว่าอ่านแล้ว
+      // Mark as read
       await supabase
         .from('notifications')
         .update({ read: true })
@@ -87,7 +87,7 @@ export default function NotificationsPage() {
       router.push(`/trips/${tripId}`)
     } catch (err: any) {
       console.error('Accept error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'An error occurred while accepting the invitation')
     }
   }
 
@@ -107,7 +107,7 @@ export default function NotificationsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="text-white">กำลังโหลด...</div>
+        <div className="text-white">Loading...</div>
       </div>
     )
   }
@@ -117,9 +117,9 @@ export default function NotificationsPage() {
       <header className="border-b border-gray-800 bg-gray-900/50 backdrop-blur">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-4">
           <Link href="/dashboard" className="text-gray-400 hover:text-white transition-colors">
-            ← กลับ
+            ← Back
           </Link>
-          <h1 className="text-xl font-bold text-white">การแจ้งเตือน</h1>
+          <h1 className="text-xl font-bold text-white">Notifications</h1>
         </div>
       </header>
 
@@ -127,8 +127,8 @@ export default function NotificationsPage() {
         {notifications.length === 0 ? (
           <div className="text-center py-16 text-gray-400">
             <div className="text-6xl mb-4">🔔</div>
-            <h3 className="text-xl font-semibold text-white mb-2">ไม่มีการแจ้งเตือน</h3>
-            <p>คุณจะได้รับแจ้งเตือนเมื่อมีคำเชิญเข้าร่วมทริป</p>
+            <h3 className="text-xl font-semibold text-white mb-2">No notifications</h3>
+            <p>You will receive notifications when you are invited to join a trip.</p>
           </div>
         ) : (
           <div className="space-y-3">
@@ -161,13 +161,13 @@ export default function NotificationsPage() {
                         onClick={() => acceptInvite(notif.id, notif.trip_id)}
                         className="bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-600 transition-colors"
                       >
-                        ยอมรับ
+                        Accept
                       </button>
                       <button
                         onClick={() => declineInvite(notif.id)}
                         className="bg-gray-700 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-600 transition-colors"
                       >
-                        ปฏิเสธ
+                        Decline
                       </button>
                     </div>
                   )}

@@ -49,7 +49,7 @@ export default function SettingsPage() {
 
   async function updateDisplayName() {
     if (!displayName.trim()) {
-      setError('กรุณาใส่ชื่อ')
+      setError('Please enter your name.')
       return
     }
 
@@ -65,11 +65,11 @@ export default function SettingsPage() {
 
       if (error) throw error
 
-      setSuccess('บันทึกชื่อใหม่แล้ว ✓')
+      setSuccess('Display name updated successfully ✓')
       setTimeout(() => setSuccess(''), 3000)
     } catch (err: any) {
       console.error('Update error:', err)
-      setError(err.message || 'เกิดข้อผิดพลาด')
+      setError(err.message || 'An error occurred')
     } finally {
       setSaving(false)
     }
@@ -80,12 +80,12 @@ export default function SettingsPage() {
     setSuccess('')
 
     if (!newPassword || newPassword.length < 6) {
-      setError('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัว')
+      setError('New password must be at least 6 characters')
       return
     }
 
     if (newPassword !== confirmPassword) {
-      setError('รหัสผ่านไม่ตรงกัน')
+      setError('Passwords do not match')
       return
     }
 
@@ -98,14 +98,14 @@ export default function SettingsPage() {
 
       if (error) throw error
 
-      setSuccess('เปลี่ยนรหัสผ่านแล้ว ✓')
+      setSuccess('Password changed successfully ✓')
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
       setTimeout(() => setSuccess(''), 3000)
     } catch (err: any) {
       console.error('Change password error:', err)
-      setError(err.message || 'เกิดข้อผิดพลาด')
+      setError(err.message || 'An error occurred')
     } finally {
       setChangingPassword(false)
     }
@@ -113,12 +113,12 @@ export default function SettingsPage() {
 
   async function deleteAccount() {
     if (deleteConfirmText !== 'deleteAccount') {
-        setError('กรุณาพิมพ์ "deleteAccount" เพื่อยืนยัน')
+        setError('Please type "deleteAccount" to confirm')
         return
     }
 
     try {
-        // ทำเครื่องหมายว่าลบ (Soft Delete)
+        // Mark as deleted (Soft Delete)
         const { error: deleteError } = await supabase
         .from('profiles')
         .update({ deleted_at: new Date().toISOString() })
@@ -131,14 +131,14 @@ export default function SettingsPage() {
         router.push('/login')
     } catch (err: any) {
         console.error('Delete account error:', err)
-        setError(err.message || 'เกิดข้อผิดพลาด')
+        setError(err.message || 'An error occurred while deleting your account. Please try again.')
     }
 }
 
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="text-white">กำลังโหลด...</div>
+        <div className="text-white">Loading...</div>
       </div>
     )
   }
@@ -148,9 +148,9 @@ export default function SettingsPage() {
       <header className="border-b border-gray-800 bg-gray-900/50 backdrop-blur">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-4">
           <Link href="/dashboard" className="text-gray-400 hover:text-white transition-colors">
-            ← กลับ
+            ← Back
           </Link>
-          <h1 className="text-xl font-bold text-white">ตั้งค่าบัญชี</h1>
+          <h1 className="text-xl font-bold text-white">Account Settings</h1>
         </div>
       </header>
 
@@ -167,9 +167,9 @@ export default function SettingsPage() {
           </div>
         )}
 
-        {/* แก้ไขชื่อ */}
+        {/* Edit Display Name */}
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-6">
-          <h2 className="text-lg font-bold text-white mb-4">ข้อมูลส่วนตัว</h2>
+          <h2 className="text-lg font-bold text-white mb-4">Personal Information</h2>
           
           <div className="mb-4">
             <label className="block text-sm font-semibold text-gray-400 mb-2">Email</label>
@@ -179,16 +179,16 @@ export default function SettingsPage() {
               disabled
               className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-gray-500 cursor-not-allowed"
             />
-            <p className="text-xs text-gray-500 mt-1">ไม่สามารถเปลี่ยน email ได้</p>
+            <p className="text-xs text-gray-500 mt-1">Email cannot be changed</p>
           </div>
 
           <div className="mb-4">
-            <label className="block text-sm font-semibold text-gray-400 mb-2">ชื่อที่ใช้แสดง</label>
+            <label className="block text-sm font-semibold text-gray-400 mb-2">Display Name</label>
             <input
               type="text"
               value={displayName}
               onChange={e => setDisplayName(e.target.value)}
-              placeholder="เช่น โอ, มิน, เบส"
+              placeholder="e.g., John, Jane, Bob"
               className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-blue-500 transition-colors"
             />
           </div>
@@ -198,33 +198,33 @@ export default function SettingsPage() {
             disabled={saving}
             className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-6 py-2 rounded-xl font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
           >
-            {saving ? 'กำลังบันทึก...' : 'บันทึกการเปลี่ยนแปลง'}
+            {saving ? 'Saving...' : 'Save Changes'}
           </button>
         </div>
 
-        {/* เปลี่ยนรหัสผ่าน */}
+        {/* Change Password */}
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-6">
-          <h2 className="text-lg font-bold text-white mb-4">เปลี่ยนรหัสผ่าน</h2>
+          <h2 className="text-lg font-bold text-white mb-4">Change Password</h2>
           
           <div className="space-y-4 mb-4">
             <div>
-              <label className="block text-sm font-semibold text-gray-400 mb-2">รหัสผ่านใหม่</label>
+              <label className="block text-sm font-semibold text-gray-400 mb-2">New Password</label>
               <input
                 type="password"
                 value={newPassword}
                 onChange={e => setNewPassword(e.target.value)}
-                placeholder="อย่างน้อย 6 ตัว"
+                placeholder="At least 6 characters"
                 className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-blue-500 transition-colors"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-400 mb-2">ยืนยันรหัสผ่านใหม่</label>
+              <label className="block text-sm font-semibold text-gray-400 mb-2">Confirm New Password</label>
               <input
                 type="password"
                 value={confirmPassword}
                 onChange={e => setConfirmPassword(e.target.value)}
-                placeholder="พิมพ์รหัสผ่านอีกครั้ง"
+                placeholder="Enter password again"
                 className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-blue-500 transition-colors"
               />
             </div>
@@ -235,22 +235,22 @@ export default function SettingsPage() {
             disabled={changingPassword}
             className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-6 py-2 rounded-xl font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
           >
-            {changingPassword ? 'กำลังเปลี่ยน...' : 'เปลี่ยนรหัสผ่าน'}
+            {changingPassword ? 'Changing...' : 'Change Password'}
           </button>
         </div>
 
-        {/* ลบบัญชี */}
+        {/* Delete Account */}
         <div className="bg-gray-900 border border-red-500/30 rounded-2xl p-6">
-          <h2 className="text-lg font-bold text-red-400 mb-2">deleteAccount</h2>
+          <h2 className="text-lg font-bold text-red-400 mb-2">Delete Account</h2>
           <p className="text-gray-400 text-sm mb-4">
-            การลบบัญชีจะลบข้อมูลทั้งหมดของคุณอย่างถาวร รวมถึงทริปที่คุณสร้างและข้อมูลเพื่อน
+            Deleting your account will permanently delete all your data, including trips you've created and friend information.
           </p>
 
           <button
             onClick={() => setShowDeleteConfirm(true)}
             className="bg-red-500/20 border border-red-500/30 text-red-400 px-6 py-2 rounded-xl font-semibold hover:bg-red-500/30 transition-colors"
           >
-            ลบบัญชีของฉัน
+            Delete My Account
           </button>
         </div>
       </main>
@@ -265,18 +265,18 @@ export default function SettingsPage() {
             className="bg-gray-900 border border-red-500/30 rounded-2xl p-6 max-w-md w-full"
             onClick={e => e.stopPropagation()}
           >
-            <h2 className="text-xl font-bold text-red-400 mb-2">ยืนยันการลบบัญชี</h2>
+            <h2 className="text-xl font-bold text-red-400 mb-2">Confirm Account Deletion</h2>
             <p className="text-gray-400 mb-4">
-              การดำเนินการนี้ไม่สามารถย้อนกลับได้ ข้อมูลทั้งหมดจะถูกลบอย่างถาวร
+              This action cannot be undone. All your data will be permanently deleted.
             </p>
             <p className="text-white text-sm mb-4">
-              พิมพ์ <span className="font-bold text-red-400">"deleteAccount"</span> เพื่อยืนยัน
+              Type <span className="font-bold text-red-400">"deleteAccount"</span> to confirm.
             </p>
             <input
               type="text"
               value={deleteConfirmText}
               onChange={e => setDeleteConfirmText(e.target.value)}
-              placeholder='พิมพ์ "deleteAccount"'
+              placeholder='Type "deleteAccount"'
               className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-red-500 transition-colors mb-4"
             />
             <div className="flex gap-3">
@@ -287,14 +287,14 @@ export default function SettingsPage() {
                 }}
                 className="flex-1 bg-gray-800 border border-gray-700 text-white py-2 rounded-xl font-semibold hover:bg-gray-700 transition-colors"
               >
-                ยกเลิก
+                Cancel
               </button>
               <button
                 onClick={deleteAccount}
                 disabled={deleteConfirmText !== 'deleteAccount'}
                 className="flex-1 bg-gradient-to-r from-red-500 to-red-600 text-white py-2 rounded-xl font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                ลบบัญชีถาวร
+                Delete Account Permanently
               </button>
             </div>
           </div>
