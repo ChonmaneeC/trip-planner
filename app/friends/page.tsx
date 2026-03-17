@@ -64,14 +64,14 @@ export default function FriendsPage() {
     setSearchResult(null)
 
     try {
-      // ค้นหาด้วย RPC function
+      // Search using an RPC function that looks up user by email (to avoid exposing the entire profiles table)
       const { data: users, error: searchError } = await supabase
         .rpc('get_user_by_email', { user_email: searchEmail.trim() })
 
       if (searchError) throw searchError
 
       if (!users || users.length === 0) {
-        setError('ไม่พบผู้ใช้ที่มี email นี้')
+        setError('No user found with this email')
         setSearching(false)
         return
       }
@@ -79,12 +79,12 @@ export default function FriendsPage() {
       const user = users[0]
 
       if (user.user_id === currentUser.id) {
-        setError('ไม่สามารถเพิ่มตัวเองเป็นเพื่อนได้')
+        setError('You cannot add yourself as a friend')
         setSearching(false)
         return
       }
 
-      // เช็คว่าเป็นเพื่อนกันอยู่แล้วหรือยัง
+      // Check if they are already friends
       const { data: existingFriend } = await supabase
         .from('friends')
         .select('*')
@@ -99,7 +99,7 @@ export default function FriendsPage() {
       setSearching(false)
     } catch (err) {
       console.error('Search error:', err)
-      setError('เกิดข้อผิดพลาดในการค้นหา')
+      setError('An error occurred while searching for the user')
       setSearching(false)
     }
   }
@@ -116,12 +116,12 @@ export default function FriendsPage() {
 
       if (error) throw error
 
-      alert('ส่งคำขอเป็นเพื่อนแล้ว!')
+      alert('Friend request sent!')
       setSearchResult(null)
       setSearchEmail('')
     } catch (err: any) {
       console.error('Send request error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'An error occurred')
     }
   }
 
@@ -148,7 +148,7 @@ export default function FriendsPage() {
       loadData()
     } catch (err: any) {
       console.error('Accept error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'An error occurred')
     }
   }
 
@@ -163,14 +163,14 @@ export default function FriendsPage() {
       loadData()
     } catch (err: any) {
       console.error('Reject error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'An error occurred')
     }
   }
 
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="text-white">กำลังโหลด...</div>
+        <div className="text-white">Loading...</div>
       </div>
     )
   }
@@ -180,23 +180,23 @@ export default function FriendsPage() {
       <header className="border-b border-gray-800 bg-gray-900/50 backdrop-blur">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-4">
           <Link href="/dashboard" className="text-gray-400 hover:text-white transition-colors">
-            ← กลับ
+            ← Back
           </Link>
-          <h1 className="text-xl font-bold text-white">เพื่อน</h1>
+          <h1 className="text-xl font-bold text-white">Friends</h1>
         </div>
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-8">
         {/* Search Section */}
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-6">
-          <h2 className="text-lg font-bold text-white mb-4">เพิ่มเพื่อน</h2>
+          <h2 className="text-lg font-bold text-white mb-4">Add Friend</h2>
           <div className="flex gap-3">
             <input
               type="email"
               value={searchEmail}
               onChange={e => setSearchEmail(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && searchUser()}
-              placeholder="ใส่ email ของเพื่อน (เช่น friend@email.com)"
+              placeholder="Enter friend's email (e.g., friend@email.com)"
               className="flex-1 bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-blue-500 transition-colors"
             />
             <button
@@ -204,7 +204,7 @@ export default function FriendsPage() {
               disabled={searching}
               className="bg-blue-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-blue-600 transition-colors disabled:opacity-50"
             >
-              {searching ? 'กำลังค้นหา...' : 'ค้นหา'}
+              {searching ? 'Searching...' : 'Search'}
             </button>
           </div>
 
@@ -227,14 +227,14 @@ export default function FriendsPage() {
               </div>
               {searchResult.existingFriend ? (
                 <span className="text-sm text-gray-400">
-                  {searchResult.existingFriend.status === 'accepted' ? '✓ เป็นเพื่อนกันแล้ว' : '⏳ รอยอมรับ'}
+                  {searchResult.existingFriend.status === 'accepted' ? '✓ Already friends' : '⏳ Pending acceptance'}
                 </span>
               ) : (
                 <button
                   onClick={() => sendFriendRequest(searchResult.id)}
                   className="bg-green-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-600 transition-colors text-sm"
                 >
-                  + เพิ่มเพื่อน
+                  + Add Friend
                 </button>
               )}
             </div>
@@ -245,7 +245,7 @@ export default function FriendsPage() {
         {pendingRequests.length > 0 && (
           <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-6">
             <h2 className="text-lg font-bold text-white mb-4">
-              คำขอเป็นเพื่อน ({pendingRequests.length})
+              Friend Requests ({pendingRequests.length})
             </h2>
             <div className="space-y-3">
               {pendingRequests.map(request => (
@@ -256,13 +256,13 @@ export default function FriendsPage() {
                       onClick={() => acceptRequest(request.id)}
                       className="bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-600 transition-colors"
                     >
-                      ยอมรับ
+                      Accept
                     </button>
                     <button
                       onClick={() => rejectRequest(request.id)}
                       className="bg-gray-700 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-600 transition-colors"
                     >
-                      ปฏิเสธ
+                      Reject
                     </button>
                   </div>
                 </div>
@@ -274,12 +274,12 @@ export default function FriendsPage() {
         {/* Friends List */}
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
           <h2 className="text-lg font-bold text-white mb-4">
-            เพื่อนของฉัน ({friends.length})
+            My Friends ({friends.length})
           </h2>
           {friends.length === 0 ? (
             <div className="text-center py-8 text-gray-400">
               <div className="text-4xl mb-2">👥</div>
-              <p>ยังไม่มีเพื่อน ลองค้นหาและเพิ่มเพื่อนดูสิ!</p>
+              <p>You have no friends yet. Try searching and adding some!</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

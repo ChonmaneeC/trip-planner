@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
 type Expense = {
@@ -43,16 +43,16 @@ type BudgetProps = {
 }
 
 const CURRENCIES = [
-  { code: 'THB', symbol: '฿', name: 'บาท (ไทย)' },
-  { code: 'USD', symbol: '$', name: 'ดอลลาร์สหรัฐ' },
-  { code: 'EUR', symbol: '€', name: 'ยูโร' },
-  { code: 'GBP', symbol: '£', name: 'ปอนด์อังกฤษ' },
-  { code: 'JPY', symbol: '¥', name: 'เยนญี่ปุ่น' },
-  { code: 'CNY', symbol: '¥', name: 'หยวนจีน' },
-  { code: 'KRW', symbol: '₩', name: 'วอนเกาหลี' },
-  { code: 'SGD', symbol: 'S$', name: 'ดอลลาร์สิงคโปร์' },
-  { code: 'MYR', symbol: 'RM', name: 'ริงกิตมาเลเซีย' },
-  { code: 'AUD', symbol: 'A$', name: 'ดอลลาร์ออสเตรเลีย' },
+  { code: 'THB', symbol: '฿', name: 'bath (THB)' },
+  { code: 'USD', symbol: '$', name: 'US Dollar' },
+  { code: 'EUR', symbol: '€', name: 'Euro' },
+  { code: 'GBP', symbol: '£', name: 'British Pound' },
+  { code: 'JPY', symbol: '¥', name: 'Japanese Yen' },
+  { code: 'CNY', symbol: '¥', name: 'Chinese Yuan' },
+  { code: 'KRW', symbol: '₩', name: 'South Korean Won' },
+  { code: 'SGD', symbol: 'S$', name: 'Singapore Dollar' },
+  { code: 'MYR', symbol: 'RM', name: 'Malaysian Ringgit' },
+  { code: 'AUD', symbol: 'A$', name: 'Australian Dollar' },
 ]
 
 export default function BudgetManager({ tripId, currentUserId, members, tripName }: BudgetProps) {
@@ -67,9 +67,10 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
   const [loading, setLoading] = useState(true)
   const [notes, setNotes] = useState('')
   const [savingNotes, setSavingNotes] = useState(false)
+  const [currencySymbol, setCurrencySymbol] = useState('$');
   
   // Expense form
-  const [category, setCategory] = useState('อาหาร')
+  const [category, setCategory] = useState('Food')
   const [description, setDescription] = useState('')
   const [amount, setAmount] = useState('')
   const [expenseCurrency, setExpenseCurrency] = useState('THB')
@@ -142,7 +143,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
   }
 
   async function updateBudget() {
-    const newBudget = parseFloat(prompt('ตั้งงบประมาณทริป (บาท):', budget.toString()) || '0')
+    const newBudget = parseFloat(prompt('Set a trip budget (in Baht):', budget.toString()) || '0')
     if (isNaN(newBudget) || newBudget < 0) return
 
     try {
@@ -155,7 +156,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       setBudget(newBudget)
     } catch (err) {
       console.error('Update budget error:', err)
-      alert('เกิดข้อผิดพลาด')
+      alert('An error occurred while updating the budget')
     }
   }
 
@@ -171,16 +172,16 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
 
       if (error) throw error
       setShowCurrencySettings(false)
-      alert('บันทึกสกุลเงินแล้ว ✓')
+      alert('Currency settings saved ✓')
     } catch (err) {
       console.error('Update currency error:', err)
-      alert('เกิดข้อผิดพลาด')
+      alert('An error occurred while updating currency settings')
     }
   }
 
   async function addExpense() {
     if (!description.trim() || !amount) {
-      alert('กรุณากรอกข้อมูลให้ครบ')
+      alert('Please fill in all fields')
       return
     }
 
@@ -208,12 +209,12 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       loadData()
     } catch (err: any) {
       console.error('Add expense error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'An error occurred while adding the expense')
     }
   }
 
   async function deleteExpense(expenseId: string) {
-    if (!confirm('ลบรายการนี้?')) return
+    if (!confirm('Delete this item?')) return
 
     try {
       const { error } = await supabase
@@ -225,13 +226,13 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       loadData()
     } catch (err) {
       console.error('Delete error:', err)
-      alert('เกิดข้อผิดพลาด')
+      alert('An error occurred while deleting the expense')
     }
   }
 
   function addFoodItem() {
     if (!newFoodName.trim() || !newFoodPrice) {
-      alert('กรุณากรอกชื่อและราคาอาหาร')
+      alert('Please fill in all fields')
       return
     }
 
@@ -269,24 +270,24 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       : splitTotal
 
     if (!splitTitle.trim() || !finalTotal) {
-      alert('กรุณากรอกข้อมูลให้ครบ')
+      alert('Please fill in all fields')
       return
     }
 
     if (splitType === 'equal' && selectedParticipants.length === 0) {
-      alert('กรุณาเลือกคนที่จะแชร์บิลอย่างน้อย 1 คน')
+      alert('Please select at least 1 person to share the bill with')
       return
     }
 
     if (splitType === 'custom' && foodItems.length === 0) {
-      alert('กรุณาเพิ่มรายการอาหารอย่างน้อย 1 รายการ')
+      alert('Please add at least 1 food item for custom split')
       return
     }
 
     if (splitType === 'custom') {
       const itemsWithoutEaters = foodItems.filter(item => item.eatenBy.length === 0)
       if (itemsWithoutEaters.length > 0) {
-        alert(`กรุณาเลือกว่าใครกินเมนู: ${itemsWithoutEaters.map(i => i.name).join(', ')}`)
+        alert(`Please select who will eat the following items: ${itemsWithoutEaters.map(i => i.name).join(', ')}`)
         return
       }
     }
@@ -321,12 +322,12 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       loadData()
     } catch (err: any) {
       console.error('Create split bill error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'An error occurred while creating the split bill')
     }
   }
 
   async function deleteSplitBill(billId: string) {
-    if (!confirm('ลบรายการแชร์บิลนี้?')) return
+    if (!confirm('Delete this split bill?')) return
 
     try {
       const { error } = await supabase
@@ -338,7 +339,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       loadData()
     } catch (err) {
       console.error('Delete error:', err)
-      alert('เกิดข้อผิดพลาด')
+      alert('An error occurred while deleting the split bill')
     }
   }
 
@@ -351,10 +352,10 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
         .eq('id', tripId)
 
       if (error) throw error
-      alert('บันทึกโน้ตแล้ว ✓')
+      alert('Notes saved ✓')
     } catch (err: any) {
       console.error('Save notes error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'An error occurred while saving the notes')
     } finally {
       setSavingNotes(false)
     }
@@ -389,12 +390,16 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
     const curr = CURRENCIES.find(c => c.code === currency)
     const symbol = curr?.symbol || currency
     
-    if (currency === 'THB' || exchangeRate === 1) {
-      return `${amount.toLocaleString()}฿`
+    // If same currency as trip, show as is
+    if (currency === tripCurrency) {
+      return `${symbol}${amount.toLocaleString()}`
     }
     
-    const thbAmount = amount * exchangeRate
-    return `${symbol}${amount.toLocaleString()} (${thbAmount.toLocaleString()}฿)`
+    // Convert to trip's base currency
+    const baseAmount = amount * exchangeRate / tripExchangeRate
+    const baseSymbol = CURRENCIES.find(c => c.code === tripCurrency)?.symbol || tripCurrency
+    
+    return `${symbol}${amount.toLocaleString()} (${baseSymbol}${baseAmount.toLocaleString()})`
   }
 
   function exportToExcel() {
@@ -429,11 +434,11 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
           </style>
         </head>
         <body>
-          <h1>งบประมาณทริป: ${tripName}</h1>
-          <p>งบทั้งหมด: ${budget.toLocaleString()} บาท</p>
-          <p>ใช้ไปแล้ว: ${expenses.reduce((s, e) => s + (parseFloat(e.amount.toString()) * (e.exchange_rate || 1)), 0).toLocaleString()} บาท</p>
-          
-          <h2>แผนภูมิสรุป</h2>
+          <h1>Trip budget: ${tripName}</h1>
+          <p>Total budget: ${budget.toLocaleString()} THB</p>
+          <p>Amount spent: ${expenses.reduce((s, e) => s + (parseFloat(e.amount.toString()) * (e.exchange_rate || 1)), 0).toLocaleString()} THB</p>
+
+          <h2>Summary Chart</h2>
           <div class="chart-container">
             <canvas id="payerChart"></canvas>
           </div>
@@ -441,33 +446,33 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
             <canvas id="categoryChart"></canvas>
           </div>
 
-          <h2>สรุปตามคนจ่าย</h2>
+          <h2>Summary by Payer</h2>
           <table>
-            <tr><th>ชื่อ</th><th>ยอดรวม (บาท)</th></tr>
+            <tr><th>Name</th><th>Total (THB)</th></tr>
             ${Object.entries(byPayer).map(([name, total]) => 
               `<tr><td>${name}</td><td>${total.toLocaleString()}</td></tr>`
             ).join('')}
             <tr class="total-row">
-              <td>รวมทั้งหมด</td>
+              <td>Total</td>
               <td>${Object.values(byPayer).reduce((s, v) => s + v, 0).toLocaleString()}</td>
             </tr>
           </table>
 
-          <h2>สรุปตามหมวดหมู่</h2>
+          <h2>Summary by Category</h2>
           <table>
-            <tr><th>หมวดหมู่</th><th>ยอดรวม (บาท)</th></tr>
+            <tr><th>Category</th><th>Total (THB)</th></tr>
             ${Object.entries(byCategory).map(([cat, total]) => 
               `<tr><td>${cat}</td><td>${total.toLocaleString()}</td></tr>`
             ).join('')}
             <tr class="total-row">
-              <td>รวมทั้งหมด</td>
+              <td>Total</td>
               <td>${Object.values(byCategory).reduce((s, v) => s + v, 0).toLocaleString()}</td>
             </tr>
           </table>
 
-          <h2>รายการค่าใช้จ่ายทั้งหมด</h2>
+          <h2>All Expense Items</h2>
           <table>
-            <tr><th>วันที่</th><th>หมวดหมู่</th><th>รายการ</th><th>คนจ่าย</th><th>จำนวน</th><th>บาท</th></tr>
+            <tr><th>Date</th><th>Category</th><th>Description</th><th>Payer</th><th>Amount</th><th>THB</th></tr>
             ${expenses.map(exp => {
               const curr = CURRENCIES.find(c => c.code === (exp.currency || 'THB'))
               const symbol = curr?.symbol || exp.currency || '฿'
@@ -491,14 +496,14 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
               data: {
                 labels: ${JSON.stringify(Object.keys(byPayer))},
                 datasets: [{
-                  label: 'จำนวนเงิน (บาท)',
+                  label: 'Amount (THB)',
                   data: ${JSON.stringify(Object.values(byPayer))},
                   backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF']
                 }]
               },
               options: {
                 responsive: true,
-                plugins: { title: { display: true, text: 'สรุปตามคนจ่าย' } }
+                plugins: { title: { display: true, text: 'Summary by Payer' } }
               }
             });
 
@@ -513,7 +518,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
               },
               options: {
                 responsive: true,
-                plugins: { title: { display: true, text: 'สรุปตามหมวดหมู่' } }
+                plugins: { title: { display: true, text: 'Summary by Category' } }
               }
             });
           </script>
@@ -524,21 +529,24 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
     const blob = new Blob([html], { type: 'text/html' })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
-    link.download = `งบประมาณ_${tripName}_${new Date().toISOString().slice(0,10)}.html`
+    link.download = `Budget_${tripName}_${new Date().toISOString().slice(0,10)}.html`
     link.click()
   }
 
-  const totalExpenses = expenses.reduce((sum, e) => 
-    sum + (parseFloat(e.amount.toString()) * (e.exchange_rate || 1)), 0
-  )
+  // Convert all expenses to trip's base currency
+  const totalExpenses = expenses.reduce((sum, e) => {
+    const expenseInTripCurrency = parseFloat(e.amount.toString()) * (e.exchange_rate || 1) / tripExchangeRate
+    return sum + expenseInTripCurrency
+  }, 0)
+  
   const remaining = budget - totalExpenses
   const percentUsed = budget > 0 ? (totalExpenses / budget) * 100 : 0
 
   const expensesByCategory = expenses.reduce((acc: any, expense) => {
     const cat = expense.category
-    const amountInThb = parseFloat(expense.amount.toString()) * (expense.exchange_rate || 1)
+    const amountInTripCurrency = parseFloat(expense.amount.toString()) * (expense.exchange_rate || 1) / tripExchangeRate
     if (!acc[cat]) acc[cat] = 0
-    acc[cat] += amountInThb
+    acc[cat] += amountInTripCurrency
     return acc
   }, {})
 
@@ -555,7 +563,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
   return (
     <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-6">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-white">💰 งบประมาณ & ค่าใช้จ่าย</h2>
+        <h2 className="text-xl font-bold text-white">💰 Budget And Expenses</h2>
         <div className="flex gap-2">
           <button
             onClick={() => setShowCurrencySettings(!showCurrencySettings)}
@@ -573,19 +581,19 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
             onClick={() => setShowSplitBill(!showSplitBill)}
             className="text-sm bg-purple-500/20 border border-purple-500/30 text-purple-400 px-4 py-2 rounded-lg hover:bg-purple-500/30 transition-colors"
           >
-            ➗ แชร์บิล
+            ➗ Share Bill
           </button>
           <button
             onClick={updateBudget}
             className="text-sm bg-gray-800 border border-gray-700 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors"
           >
-            ตั้งงบ
+            Set Budget
           </button>
           <button
             onClick={() => setShowAddExpense(!showAddExpense)}
             className="text-sm bg-gradient-to-r from-green-500 to-emerald-500 text-white px-4 py-2 rounded-lg font-semibold hover:opacity-90 transition-opacity"
           >
-            + เพิ่มค่าใช้จ่าย
+            + Add Expense
           </button>
         </div>
       </div>
@@ -593,10 +601,10 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       {/* Currency Settings */}
       {showCurrencySettings && (
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 mb-6">
-          <h3 className="font-semibold text-white mb-4">ตั้งค่าสกุลเงิน</h3>
+          <h3 className="font-semibold text-white mb-4">Currency Settings</h3>
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div>
-              <label className="block text-xs text-gray-400 mb-1">สกุลเงินหลักของทริป</label>
+              <label className="block text-xs text-gray-400 mb-1">Trip's Base Currency</label>
               <select
                 value={tripCurrency}
                 onChange={e => setTripCurrency(e.target.value)}
@@ -611,7 +619,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">
-                อัตราแลกเปลี่ยน (1 {tripCurrency} = ? บาท)
+                Exchange Rate (1 {tripCurrency} = ? THB)
               </label>
               <input
                 type="number"
@@ -623,20 +631,20 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
             </div>
           </div>
           <div className="text-xs text-gray-500 mb-3">
-            ตัวอย่าง: 1 USD = 35 บาท, 1 EUR = 38 บาท, 1 JPY = 0.25 บาท
+            Example: 1 USD = 35 THB, 1 EUR = 38 THB, 1 JPY = 0.25 THB
           </div>
           <div className="flex gap-2">
             <button
               onClick={() => setShowCurrencySettings(false)}
               className="flex-1 bg-gray-700 text-white py-2 rounded-lg text-sm hover:bg-gray-600 transition-colors"
             >
-              ยกเลิก
+              Cancel
             </button>
             <button
               onClick={updateCurrency}
               className="flex-1 bg-blue-500 text-white py-2 rounded-lg text-sm font-semibold hover:bg-blue-600 transition-colors"
             >
-              บันทึก
+              Save
             </button>
           </div>
         </div>
@@ -645,17 +653,17 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       {/* Budget Summary */}
       <div className="grid grid-cols-3 gap-4 mb-6">
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4">
-          <div className="text-xs text-gray-400 mb-1">งบทั้งหมด</div>
-          <div className="text-2xl font-bold text-white">{budget.toLocaleString()}฿</div>
+          <div className="text-xs text-gray-400 mb-1">Total Budget</div>
+          <div className="text-2xl font-bold text-white">{currencySymbol}{budget.toLocaleString()}</div>
         </div>
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4">
-          <div className="text-xs text-gray-400 mb-1">ใช้ไปแล้ว</div>
-          <div className="text-2xl font-bold text-red-400">{totalExpenses.toLocaleString()}฿</div>
+          <div className="text-xs text-gray-400 mb-1">Used</div>
+          <div className="text-2xl font-bold text-red-400">{currencySymbol}{totalExpenses.toLocaleString()}</div>
         </div>
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4">
-          <div className="text-xs text-gray-400 mb-1">เหลือ</div>
+          <div className="text-xs text-gray-400 mb-1">Remaining</div>
           <div className={`text-2xl font-bold ${remaining >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-            {remaining.toLocaleString()}฿
+            {currencySymbol}{remaining.toLocaleString()}
           </div>
         </div>
       </div>
@@ -664,11 +672,11 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       {budget > 0 && (
         <div className="mb-6">
           <div className="flex items-center justify-between text-sm mb-2">
-            <span className="text-gray-400">ใช้ไป {percentUsed.toFixed(0)}%</span>
+            <span className="text-gray-400">Used {percentUsed.toFixed(0)}%</span>
             <span className={`font-semibold ${
               percentUsed >= 100 ? 'text-red-400' : percentUsed >= 80 ? 'text-yellow-400' : 'text-green-400'
             }`}>
-              {percentUsed >= 100 ? 'เกินงบ!' : percentUsed >= 80 ? 'ใกล้หมด' : 'ปลอดภัย'}
+              {percentUsed >= 100 ? 'Over Budget!' : percentUsed >= 80 ? 'Running Low' : 'Safe'}
             </span>
           </div>
           <div className="h-3 bg-gray-800 rounded-full overflow-hidden">
@@ -687,22 +695,22 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       {/* Split Bill Form */}
       {showSplitBill && (
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 mb-6">
-          <h3 className="font-semibold text-white mb-4">แชร์บิล (คำนวณหารเงิน)</h3>
+          <h3 className="font-semibold text-white mb-4">Share Bill (Calculate Split)</h3>
           
           <div className="mb-3">
-            <label className="block text-xs text-gray-400 mb-1">ชื่อบิล</label>
+            <label className="block text-xs text-gray-400 mb-1">Bill Name</label>
             <input
               type="text"
               value={splitTitle}
               onChange={e => setSplitTitle(e.target.value)}
-              placeholder="เช่น ค่าอาหารเย็น"
+              placeholder="e.g., Dinner Expense"
               className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
-              <label className="block text-xs text-gray-400 mb-1">สกุลเงิน</label>
+              <label className="block text-xs text-gray-400 mb-1">Currency</label>
               <select
                 value={splitCurrency}
                 onChange={e => setSplitCurrency(e.target.value)}
@@ -717,7 +725,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">
-                อัตราแลกเปลี่ยน (1 {splitCurrency} = ? ฿)
+                Exchange Rate (1 {splitCurrency} = ? THB)
               </label>
               <input
                 type="number"
@@ -730,7 +738,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
           </div>
 
           <div className="mb-3">
-            <label className="block text-xs text-gray-400 mb-2">วิธีแบ่ง</label>
+            <label className="block text-xs text-gray-400 mb-2">Split Method</label>
             <div className="flex gap-2">
               <button
                 onClick={() => setSplitType('equal')}
@@ -740,7 +748,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
                     : 'bg-gray-700 text-gray-300'
                 }`}
               >
-                หารเท่าๆ กัน
+                Split Equally
               </button>
               <button
                 onClick={() => setSplitType('custom')}
@@ -750,7 +758,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
                     : 'bg-gray-700 text-gray-300'
                 }`}
               >
-                กำหนดเองแต่ละคน
+                Custom Split
               </button>
             </div>
           </div>
@@ -760,7 +768,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
             <>
               <div className="mb-3">
                 <label className="block text-xs text-gray-400 mb-1">
-                  ยอดรวมทั้งหมด ({CURRENCIES.find(c => c.code === splitCurrency)?.symbol})
+                  Total Amount ({CURRENCIES.find(c => c.code === splitCurrency)?.symbol})
                 </label>
                 <input
                   type="number"
@@ -770,12 +778,12 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
                   className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm"
                 />
                 <div className="text-xs text-gray-500 mt-1">
-                  ใส่ยอดรวมจากบิล (รวม VAT แล้ว)
+                  Enter the total amount from the bill (including VAT)
                 </div>
               </div>
 
               <div className="mb-3">
-                <label className="block text-xs text-gray-400 mb-2">เลือกคนที่จะแชร์บิล</label>
+                <label className="block text-xs text-gray-400 mb-2">Select People to Share the Bill</label>
                 <div className="space-y-2">
                   {members.map(member => {
                     const isSelected = selectedParticipants.includes(member.user_id)
@@ -808,7 +816,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
               {selectedParticipants.length > 0 && (
                 <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3 mb-3">
                   <div className="text-sm text-purple-400">
-                    แต่ละคนจ่าย: <span className="font-bold">
+                    Each person pays: <span className="font-bold">
                       {formatCurrency(equalSplit, splitCurrency, parseFloat(splitExchangeRate))}
                     </span>
                   </div>
@@ -821,7 +829,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
           {splitType === 'custom' && (
             <>
               <div className="mb-3">
-                <label className="block text-xs text-gray-400 mb-1">% VAT (ถ้ามี)</label>
+                <label className="block text-xs text-gray-400 mb-1">% VAT (if any)</label>
                 <input
                   type="number"
                   value={vatPercent}
@@ -830,27 +838,27 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
                   className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm"
                 />
                 <div className="text-xs text-gray-500 mt-1">
-                  ใส่ 0 ถ้าราคารวม VAT แล้ว, ใส่ 7 ถ้ายังไม่รวม VAT 7%
+                  Enter 0 if the total amount includes VAT, or 7 if it does not include VAT 7%
                 </div>
               </div>
 
               <div className="mb-3">
                 <label className="block text-xs text-gray-400 mb-2">
-                  เพิ่มรายการอาหาร (ราคา{parseFloat(vatPercent) > 0 ? 'ก่อน VAT' : 'รวม VAT แล้ว'} - {CURRENCIES.find(c => c.code === splitCurrency)?.symbol})
+                  Add Food Items (Price {parseFloat(vatPercent) > 0 ? 'Before VAT' : 'Including VAT'} - {CURRENCIES.find(c => c.code === splitCurrency)?.symbol})
                 </label>
                 <div className="flex gap-2 mb-2">
                   <input
                     type="text"
                     value={newFoodName}
                     onChange={e => setNewFoodName(e.target.value)}
-                    placeholder="ชื่อเมนู"
+                    placeholder="Menu Name"
                     className="flex-1 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm"
                   />
                   <input
                     type="number"
                     value={newFoodPrice}
                     onChange={e => setNewFoodPrice(e.target.value)}
-                    placeholder="ราคา"
+                    placeholder="Price"
                     className="w-24 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm"
                   />
                   <button
@@ -877,10 +885,10 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
                           onClick={() => removeFoodItem(idx)}
                           className="text-red-400 hover:text-red-300 text-sm"
                         >
-                          ลบ
+                          Delete
                         </button>
                       </div>
-                      <div className="text-xs text-gray-400 mb-1">ใครกิน?</div>
+                      <div className="text-xs text-gray-400 mb-1">Who is eating?</div>
                       <div className="flex flex-wrap gap-1">
                         {members.map(member => {
                           const isEating = item.eatenBy.includes(member.user_id)
@@ -908,7 +916,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
                 <div className="bg-gray-900 border border-gray-700 rounded-lg p-3 mb-3">
                   <div className="text-sm space-y-1">
                     <div className="flex justify-between text-gray-400">
-                      <span>รวม{parseFloat(vatPercent) > 0 ? 'ก่อน VAT' : ''}:</span>
+                      <span>Total{parseFloat(vatPercent) > 0 ? ' before VAT' : ''}:</span>
                       <span className="text-white">
                         {CURRENCIES.find(c => c.code === splitCurrency)?.symbol}{totalBeforeVat.toFixed(2)}
                       </span>
@@ -922,7 +930,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
                           </span>
                         </div>
                         <div className="flex justify-between font-bold text-white pt-2 border-t border-gray-700">
-                          <span>ยอดรวมทั้งหมด:</span>
+                          <span>Total Amount:</span>
                           <span>
                             {formatCurrency(calculatedTotal, splitCurrency, parseFloat(splitExchangeRate))}
                           </span>
@@ -949,13 +957,13 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
               }}
               className="flex-1 bg-gray-700 text-white py-2 rounded-lg text-sm hover:bg-gray-600 transition-colors"
             >
-              ยกเลิก
+              Cancel
             </button>
             <button
               onClick={createSplitBill}
               className="flex-1 bg-purple-500 text-white py-2 rounded-lg text-sm font-semibold hover:bg-purple-600 transition-colors"
             >
-              บันทึก
+              Save
             </button>
           </div>
         </div>
@@ -964,26 +972,26 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       {/* Add Expense Form */}
       {showAddExpense && (
         <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 mb-6">
-          <h3 className="font-semibold text-white mb-4">เพิ่มค่าใช้จ่าย</h3>
+          <h3 className="font-semibold text-white mb-4">Add Expense</h3>
           
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
-              <label className="block text-xs text-gray-400 mb-1">หมวดหมู่</label>
+              <label className="block text-xs text-gray-400 mb-1">Category</label>
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value)}
                 className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm"
               >
-                <option value="อาหาร">🍔 อาหาร</option>
-                <option value="ที่พัก">🏨 ที่พัก</option>
-                <option value="เดินทาง">🚗 เดินทาง</option>
-                <option value="กิจกรรม">🎯 กิจกรรม</option>
-                <option value="ช้อปปิ้ง">🛍️ ช้อปปิ้ง</option>
-                <option value="อื่นๆ">📦 อื่นๆ</option>
+                <option value="Food">🍔 Food</option>
+                <option value="Accommodation">🏨 Accommodation</option>
+                <option value="Transportation">🚗 Transportation</option>
+                <option value="Activities">🎯 Activities</option>
+                <option value="Shopping">🛍️ Shopping</option>
+                <option value="Others">📦 Others</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs text-gray-400 mb-1">สกุลเงิน</label>
+              <label className="block text-xs text-gray-400 mb-1">Currency</label>
               <select
                 value={expenseCurrency}
                 onChange={e => setExpenseCurrency(e.target.value)}
@@ -1001,7 +1009,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
               <label className="block text-xs text-gray-400 mb-1">
-                จำนวนเงิน ({CURRENCIES.find(c => c.code === expenseCurrency)?.symbol})
+                Amount ({CURRENCIES.find(c => c.code === expenseCurrency)?.symbol})
               </label>
               <input
                 type="number"
@@ -1013,7 +1021,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
             </div>
             <div>
               <label className="block text-xs text-gray-400 mb-1">
-                อัตราแลกเปลี่ยน (1 {expenseCurrency} = ? ฿)
+                Exchange Rate (1 {expenseCurrency} = ? ฿)
               </label>
               <input
                 type="number"
@@ -1026,18 +1034,18 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
           </div>
 
           <div className="mb-3">
-            <label className="block text-xs text-gray-400 mb-1">รายละเอียด</label>
+            <label className="block text-xs text-gray-400 mb-1">Description</label>
             <input
               type="text"
               value={description}
               onChange={e => setDescription(e.target.value)}
-              placeholder="เช่น ค่าข้าวเที่ยง"
+              placeholder="e.g., Lunch expense"
               className="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white text-sm"
             />
           </div>
           
           <div className="mb-4">
-            <label className="block text-xs text-gray-400 mb-1">คนจ่าย</label>
+            <label className="block text-xs text-gray-400 mb-1">Paid By</label>
             <select
               value={paidBy}
               onChange={e => setPaidBy(e.target.value)}
@@ -1054,7 +1062,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
           {amount && (
             <div className="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3 mb-3">
               <div className="text-sm text-blue-400">
-                เท่ากับ: <span className="font-bold">
+                Equal to: <span className="font-bold">
                   {formatCurrency(parseFloat(amount), expenseCurrency, parseFloat(expenseExchangeRate))}
                 </span>
               </div>
@@ -1066,13 +1074,13 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
               onClick={() => setShowAddExpense(false)}
               className="flex-1 bg-gray-700 text-white py-2 rounded-lg text-sm hover:bg-gray-600 transition-colors"
             >
-              ยกเลิก
+              Cancel
             </button>
             <button
               onClick={addExpense}
               className="flex-1 bg-green-500 text-white py-2 rounded-lg text-sm font-semibold hover:bg-green-600 transition-colors"
             >
-              บันทึก
+              Save
             </button>
           </div>
         </div>
@@ -1081,7 +1089,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       {/* Split Bills List */}
       {splitBills.length > 0 && (
         <div className="mb-6">
-          <h3 className="text-sm font-semibold text-gray-400 mb-3">รายการแชร์บิล ({splitBills.length})</h3>
+          <h3 className="text-sm font-semibold text-gray-400 mb-3">Split Bills ({splitBills.length})</h3>
           <div className="space-y-2">
             {splitBills.map(bill => {
               const customSplit = bill.split_type === 'custom' ? calculateCustomSplit(bill) : {}
@@ -1092,7 +1100,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
                     <div className="flex-1">
                       <div className="font-semibold text-white mb-1">{bill.title}</div>
                       <div className="text-xs text-gray-400">
-                        สร้างโดย {bill.profiles?.display_name} • {new Date(bill.created_at).toLocaleDateString('th-TH')}
+                        Created by {bill.profiles?.display_name} • {new Date(bill.created_at).toLocaleDateString('th-TH')}
                       </div>
                     </div>
                     <div className="text-right">
@@ -1107,12 +1115,12 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
                   
                   <div className="text-xs text-purple-400 mb-2">
                     {bill.split_type === 'equal' 
-                      ? `หารเท่าๆ กัน: ${formatCurrency(
+                      ? `Divided equally: ${formatCurrency(
                           bill.total_amount / bill.participants.length,
                           bill.currency || 'THB',
                           bill.exchange_rate || 1
-                        )}/คน`
-                      : `กำหนดเองแต่ละคน${bill.vat_percent > 0 ? ` (+ VAT ${bill.vat_percent}%)` : ''}`
+                        )}/person`
+                      : `Custom split${bill.vat_percent > 0 ? ` (+ VAT ${bill.vat_percent}%)` : ''}`
                     }
                   </div>
 
@@ -1147,7 +1155,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
                       onClick={() => deleteSplitBill(bill.id)}
                       className="text-xs text-red-400 hover:text-red-300 mt-2"
                     >
-                      🗑️ ลบ
+                      🗑️ delete
                     </button>
                   )}
                 </div>
@@ -1160,12 +1168,12 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       {/* Expenses by Category */}
       {Object.keys(expensesByCategory).length > 0 && (
         <div className="mb-6">
-          <h3 className="text-sm font-semibold text-gray-400 mb-3">สรุปตามหมวดหมู่</h3>
+          <h3 className="text-sm font-semibold text-gray-400 mb-3">Summary by Category</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {Object.entries(expensesByCategory).map(([cat, total]: [string, any]) => (
               <div key={cat} className="bg-gray-800 border border-gray-700 rounded-lg p-3">
                 <div className="text-xs text-gray-400">{cat}</div>
-                <div className="text-lg font-bold text-white">{total.toLocaleString()}฿</div>
+                <div className="text-lg font-bold text-white">{currencySymbol}{total.toLocaleString()}</div>
               </div>
             ))}
           </div>
@@ -1174,11 +1182,11 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
 
       {/* Expenses List */}
       <div className="mb-6">
-        <h3 className="text-sm font-semibold text-gray-400 mb-3">รายการค่าใช้จ่าย ({expenses.length})</h3>
+        <h3 className="text-sm font-semibold text-gray-400 mb-3">Expenses List ({expenses.length})</h3>
         {expenses.length === 0 ? (
           <div className="text-center py-8 text-gray-400">
             <div className="text-4xl mb-2">💸</div>
-            <p>ยังไม่มีค่าใช้จ่าย</p>
+            <p>No expenses yet</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -1190,7 +1198,7 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
                     <span className="text-sm font-semibold text-white">{expense.description}</span>
                   </div>
                   <div className="text-xs text-gray-400">
-                    จ่ายโดย {expense.profiles?.display_name || 'Unknown'} • {new Date(expense.created_at).toLocaleDateString('th-TH')}
+                    Paid by {expense.profiles?.display_name || 'Unknown'} • {new Date(expense.created_at).toLocaleDateString('th-TH')}
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
@@ -1219,19 +1227,19 @@ export default function BudgetManager({ tripId, currentUserId, members, tripName
       {/* Notes */}
       <div className="bg-gray-800 border border-gray-700 rounded-xl p-4">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-semibold text-white">📝 โน้ต / แพลนทริป</h3>
+          <h3 className="font-semibold text-white">📝 Notes / Trip Plan</h3>
           <button
             onClick={saveNotes}
             disabled={savingNotes}
             className="text-sm bg-blue-500 text-white px-3 py-1.5 rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50"
           >
-            {savingNotes ? 'กำลังบันทึก...' : 'บันทึก'}
+            {savingNotes ? 'Saving...' : 'Save'}
           </button>
         </div>
         <textarea
           value={notes}
           onChange={e => setNotes(e.target.value)}
-          placeholder="เขียนแพลนการเที่ยว, สิ่งที่ต้องเตรียม, หรือโน้ตอื่นๆ ที่อยากบันทึก..."
+          placeholder="Write your trip plan, things to prepare, or any other notes..."
           className="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-3 text-white placeholder-gray-500 resize-none"
           rows={6}
         />

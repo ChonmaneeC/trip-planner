@@ -16,18 +16,18 @@ export default function ExportButton({ data }: { data: ExportData }) {
     try {
       const { tripName, members, availability, selectedMonths } = data
       
-      // สร้าง CSV content
+      // create CSV content
       let csv = `${tripName}\n\n`
       
       selectedMonths.forEach(({ year, month }) => {
-        const monthName = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][month]
+        const monthName = ['January','February','March','April','May','June','July','August','September','October','November','December'][month]
         csv += `\n${monthName} ${year + 543}\n`
         
         const daysInMonth = new Date(year, month + 1, 0).getDate()
         const days = Array.from({ length: daysInMonth }, (_, i) => i + 1)
         
         // Header
-        csv += 'ชื่อ,' + days.join(',') + '\n'
+        csv += 'Name,' + days.join(',') + '\n'
         
         // Data rows
         members.forEach(member => {
@@ -38,12 +38,12 @@ export default function ExportButton({ data }: { data: ExportData }) {
             const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
             const status = availability[member.user_id]?.[dateStr] || ''
             const statusText = 
-              status === 'available' ? 'ว่าง' :
-              status === 'unavailable' ? 'ไม่ว่าง' :
-              status === 'tentative' ? 'ดูก่อน' :
-              status === 'morning' ? 'ว่างเช้า' :
-              status === 'afternoon' ? 'ว่างบ่าย' :
-              status === 'evening' ? 'ว่างเย็น' : '-'
+              status === 'available' ? 'available' :
+              status === 'unavailable' ? 'unavailable' :
+              status === 'tentative' ? 'tentative' :
+              status === 'morning' ? 'morning' :
+              status === 'afternoon' ? 'afternoon' :
+              status === 'evening' ? 'evening' : '-'
             row.push(statusText)
           })
           
@@ -59,7 +59,7 @@ export default function ExportButton({ data }: { data: ExportData }) {
       link.click()
     } catch (err) {
       console.error('Export error:', err)
-      alert('เกิดข้อผิดพลาดในการ export')
+      alert('An error occurred while exporting')
     } finally {
       setExporting(false)
     }
@@ -70,7 +70,7 @@ export default function ExportButton({ data }: { data: ExportData }) {
     try {
       const { tripName, members, availability, selectedMonths } = data
       
-      // สร้าง HTML table
+      // create HTML table
       let html = `
         <html>
           <head>
@@ -90,14 +90,14 @@ export default function ExportButton({ data }: { data: ExportData }) {
       `
       
       selectedMonths.forEach(({ year, month }) => {
-        const monthName = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][month]
+        const monthName = ['January','February','March','April','May','June','July','August','September','October','November','December'][month]
         html += `<h2>${monthName} ${year + 543}</h2><table>`
         
         const daysInMonth = new Date(year, month + 1, 0).getDate()
         const days = Array.from({ length: daysInMonth }, (_, i) => i + 1)
         
         // Header
-        html += '<tr class="header-row"><th>ชื่อ</th>'
+        html += '<tr class="header-row"><th>Name</th>'
         days.forEach(d => {
           html += `<th>${d}</th>`
         })
@@ -112,12 +112,12 @@ export default function ExportButton({ data }: { data: ExportData }) {
             const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
             const status = availability[member.user_id]?.[dateStr] || ''
             const statusText = 
-              status === 'available' ? 'ว่าง' :
-              status === 'unavailable' ? 'ไม่ว่าง' :
-              status === 'tentative' ? 'ดูก่อน' :
-              status === 'morning' ? 'ว่างเช้า' :
-              status === 'afternoon' ? 'ว่างบ่าย' :
-              status === 'evening' ? 'ว่างเย็น' : '-'
+              status === 'available' ? 'available' :
+              status === 'unavailable' ? 'unavailable' :
+              status === 'tentative' ? 'tentative' :
+              status === 'morning' ? 'morning' :
+              status === 'afternoon' ? 'afternoon' :
+              status === 'evening' ? 'evening' : '-'
             
             const className = 
               status === 'available' ? 'available' :
@@ -142,7 +142,7 @@ export default function ExportButton({ data }: { data: ExportData }) {
       link.click()
     } catch (err) {
       console.error('Export error:', err)
-      alert('เกิดข้อผิดพลาดในการ export')
+      alert('An error occurred while exporting')
     } finally {
       setExporting(false)
     }
@@ -169,7 +169,7 @@ export default function ExportButton({ data }: { data: ExportData }) {
           disabled={exporting}
           className="w-full text-left px-4 py-3 text-white hover:bg-gray-700 transition-colors rounded-t-xl disabled:opacity-50"
         >
-          📊 Export เป็น Excel
+          📊 Export to Excel
         </button>
         <button
           onClick={() => {
@@ -179,7 +179,7 @@ export default function ExportButton({ data }: { data: ExportData }) {
           disabled={exporting}
           className="w-full text-left px-4 py-3 text-white hover:bg-gray-700 transition-colors rounded-b-xl disabled:opacity-50"
         >
-          📄 Export เป็น CSV
+          📄 Export to CSV
         </button>
       </div>
     </div>

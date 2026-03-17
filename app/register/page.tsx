@@ -18,19 +18,19 @@ export default function RegisterPage() {
     setError('')
     
     if (!name.trim()) { 
-      setError('ใส่ชื่อด้วยนะ')
+      setError('Please include your name.')
       setLoading(false)
       return 
     }
     
     if (password.length < 6) { 
-      setError('Password ต้องมีอย่างน้อย 6 ตัว')
+      setError('Password must be at least 6 characters long.')
       setLoading(false)
       return 
     }
 
     try {
-      // สมัครสมาชิกพร้อมส่ง display_name
+      // Register and send display_name
       const { data: authData, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
@@ -42,15 +42,15 @@ export default function RegisterPage() {
       })
 
       if (signUpError) throw signUpError
-      if (!authData.user) throw new Error('ไม่สามารถสร้าง user ได้')
+      if (!authData.user) throw new Error('Failed to create user')
 
-      // Trigger function จะสร้าง profile ให้อัตโนมัติ
+      // The trigger function will automatically create a profile.
       router.push('/dashboard')
       router.refresh()
       
     } catch (err: any) {
       console.error('Register error:', err)
-      setError(err.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่')
+      setError(err.message || 'An error occurred while registering. Please try again.')
       setLoading(false)
     }
   }
@@ -60,18 +60,18 @@ export default function RegisterPage() {
       <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 w-full max-w-md">
         <div className="text-center mb-8">
           <div className="text-4xl mb-2">🌴</div>
-          <h1 className="text-2xl font-bold text-white">สมัครสมาชิก</h1>
-          <p className="text-gray-400 text-sm mt-1">สร้างบัญชีเพื่อเริ่มจัดทริป</p>
+          <h1 className="text-2xl font-bold text-white">Register</h1>
+          <p className="text-gray-400 text-sm mt-1">Create an account to get started</p>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider">ชื่อที่ใช้แสดง</label>
+            <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Display Name</label>
             <input
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="เช่น โอ, มิน, เบส"
+              placeholder="e.g., John, Jane, Bob"
               className="mt-1 w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-blue-500 transition-colors"
             />
           </div>
@@ -92,7 +92,7 @@ export default function RegisterPage() {
               value={password}
               onChange={e => setPassword(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleRegister()}
-              placeholder="อย่างน้อย 6 ตัว"
+              placeholder="at least 6 characters"
               className="mt-1 w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-blue-500 transition-colors"
             />
           </div>
@@ -108,13 +108,13 @@ export default function RegisterPage() {
             disabled={loading}
             className="w-full bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-bold py-3 rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50"
           >
-            {loading ? 'กำลังสมัคร...' : 'สมัครสมาชิก'}
+            {loading ? 'Registering...' : 'Register'}
           </button>
 
           <p className="text-center text-gray-400 text-sm">
-            มีบัญชีแล้ว?{' '}
+            Already have an account?{' '}
             <Link href="/login" className="text-blue-400 hover:text-blue-300 font-semibold">
-              เข้าสู่ระบบ
+              Log in
             </Link>
           </p>
         </div>

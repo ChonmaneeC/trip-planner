@@ -16,13 +16,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setMounted(true)
-    // โหลด theme จาก localStorage
+    // load theme from localStorage
     const savedTheme = localStorage.getItem('theme') as Theme
     if (savedTheme) {
       setTheme(savedTheme)
       document.documentElement.setAttribute('data-theme', savedTheme)
     } else {
-      // ตรวจสอบ system preference
+      // check system preference
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
       const defaultTheme = prefersDark ? 'dark' : 'light'
       setTheme(defaultTheme)

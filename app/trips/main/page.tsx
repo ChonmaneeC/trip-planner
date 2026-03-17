@@ -9,9 +9,9 @@ import BudgetManager from '@/components/BudgetManager'
 import TripPoll from '@/components/TripPoll'
 import TripSummary from '@/components/TripSummary'
 
-const MONTHS_TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']
-const MONTHS_LONG = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม']
-const DAYS_SHORT = ['อา','จ','อ','พ','พฤ','ศ','ส']
+const MONTHS_EN_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS_EN_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAYS_EN_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 type Trip = {
   id: string
@@ -207,7 +207,7 @@ export default function TripPage() {
 
   async function saveChanges() {
     setHasChanges(false)
-    showToast('บันทึกการเปลี่ยนแปลงแล้ว ✓')
+    showToast('Changes have been saved. ✓')
     
     setTimeout(() => {
       router.push('/dashboard')
@@ -224,7 +224,7 @@ export default function TripPage() {
         .maybeSingle()
 
       if (existingMember) {
-        alert('คนนี้เป็นสมาชิกอยู่แล้ว')
+        alert('This person is already a member.')
         return
       }
 
@@ -234,21 +234,21 @@ export default function TripPage() {
           user_id: friendId,
           trip_id: tripId,
           type: 'trip_invite',
-          message: `คุณได้รับเชิญเข้าร่วมทริป "${trip?.name}"`
+          message: `You have been invited to join the trip "${trip?.name}"`
         })
 
-      alert('ส่งคำเชิญแล้ว!')
+      alert('Invite sent!')
       setShowInviteFriends(false)
     } catch (err: any) {
       console.error('Invite error:', err)
-      alert(err.message || 'เกิดข้อผิดพลาด')
+      alert(err.message || 'An error occurred while sending the invite')
     }
   }
 
   function copyInviteLink() {
     const link = `${window.location.origin}/join/${trip?.invite_code}`
     navigator.clipboard.writeText(link)
-    showToast('คัดลอก invite link แล้ว! 📋')
+    showToast('Invite link copied! 📋')
   }
 
   function showToast(msg: string) {
@@ -263,7 +263,7 @@ export default function TripPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="text-white">กำลังโหลด...</div>
+        <div className="text-white">Loading...</div>
       </div>
     )
   }
@@ -300,26 +300,26 @@ export default function TripPage() {
                 onClick={() => setShowInvite(!showInvite)}
                 className="bg-blue-500/20 border border-blue-500/30 text-blue-400 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-blue-500/30 transition-colors"
               >
-                📋 เชิญเพื่อน
+                📋 Invite Friends
               </button>
             </div>
           </div>
 
           {showInvite && (
             <div className="bg-gray-800 border border-gray-700 rounded-xl p-4">
-              <p className="text-sm text-gray-400 mb-3">เลือกวิธีเชิญเพื่อน:</p>
-              
+              <p className="text-sm text-gray-400 mb-3">Select an invitation method:</p>
+
               <div className="flex gap-3 mb-3">
                 <button
                   onClick={() => setShowInviteFriends(true)}
                   className="flex-1 bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-600 transition-colors"
                 >
-                  👥 เชิญจากรายชื่อเพื่อน
+                  👥 Invite from Friend List
                 </button>
               </div>
 
               <div className="border-t border-gray-700 pt-3">
-                <p className="text-xs text-gray-500 mb-2">หรือแชร์ลิงก์:</p>
+                <p className="text-xs text-gray-500 mb-2">Or share the link:</p>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -331,7 +331,7 @@ export default function TripPage() {
                     onClick={copyInviteLink}
                     className="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-600 transition-colors"
                   >
-                    คัดลอก
+                    Copy
                   </button>
                 </div>
               </div>
@@ -343,27 +343,27 @@ export default function TripPage() {
       <main className="max-w-7xl mx-auto px-4 py-6">
         <div className="flex gap-2 mb-4 flex-wrap">
           <span className="text-xs bg-gray-900 border border-gray-800 rounded-full px-3 py-1 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-green-500"></span> ว่าง
+            <span className="w-2 h-2 rounded-full bg-green-500"></span> Available
           </span>
           <span className="text-xs bg-gray-900 border border-gray-800 rounded-full px-3 py-1 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-red-500"></span> ไม่ว่าง
+            <span className="w-2 h-2 rounded-full bg-red-500"></span> Not Available
           </span>
           <span className="text-xs bg-gray-900 border border-gray-800 rounded-full px-3 py-1 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-yellow-500"></span> ดูก่อน
+            <span className="w-2 h-2 rounded-full bg-yellow-500"></span> Maybe
           </span>
           <span className="text-xs bg-gray-900 border border-gray-800 rounded-full px-3 py-1 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-orange-500"></span> ว่างแค่เช้า
+            <span className="w-2 h-2 rounded-full bg-orange-500"></span> Available Mornings
           </span>
           <span className="text-xs bg-gray-900 border border-gray-800 rounded-full px-3 py-1 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-purple-500"></span> ว่างแค่บ่าย
+            <span className="w-2 h-2 rounded-full bg-purple-500"></span> Available Afternoon
           </span>
           <span className="text-xs bg-gray-900 border border-gray-800 rounded-full px-3 py-1 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-indigo-500"></span> ว่างแค่เย็น
+            <span className="w-2 h-2 rounded-full bg-indigo-500"></span> Available Evening
           </span>
         </div>
 
         <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 mb-4">
-          <div className="text-sm font-semibold text-gray-400 mb-2">สมาชิก ({members.length} คน)</div>
+          <div className="text-sm font-semibold text-gray-400 mb-2">Members ({members.length} people)</div>
           <div className="flex gap-2 flex-wrap">
             {members.map(m => (
               <div key={m.user_id} className="bg-gray-800 border border-gray-700 rounded-full px-3 py-1 text-sm text-white">
@@ -376,7 +376,7 @@ export default function TripPage() {
         {selectedMonths.length === 0 ? (
           <div className="text-center py-12 text-gray-400">
             <div className="text-4xl mb-2">📅</div>
-            <p>ยังไม่มีเดือนที่เลือก</p>
+            <p>No months selected</p>
           </div>
         ) : (
           selectedMonths.map(ym => (
@@ -424,17 +424,17 @@ export default function TripPage() {
       {showInviteFriends && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => setShowInviteFriends(false)}>
           <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 max-w-md w-full" onClick={e => e.stopPropagation()}>
-            <h2 className="text-xl font-bold text-white mb-4">เชิญเพื่อน</h2>
+            <h2 className="text-xl font-bold text-white mb-4">Invite Friends</h2>
             
             {friends.length === 0 ? (
               <div className="text-center py-8 text-gray-400">
                 <div className="text-4xl mb-2">👥</div>
-                <p className="mb-4">คุณยังไม่มีเพื่อน</p>
+                <p className="mb-4">You don't have any friends yet</p>
                 <Link
                   href="/friends"
                   className="inline-block bg-blue-500 text-white px-4 py-2 rounded-xl font-semibold hover:bg-blue-600 transition-colors"
                 >
-                  ไปเพิ่มเพื่อน
+                  Invite Friends
                 </Link>
               </div>
             ) : (
@@ -451,7 +451,7 @@ export default function TripPage() {
                       onClick={() => inviteFriend(friend.profiles?.id)}
                       className="bg-green-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-600 transition-colors"
                     >
-                      เชิญ
+                      Invite
                     </button>
                   </div>
                 ))}
@@ -463,7 +463,7 @@ export default function TripPage() {
                 onClick={() => setShowInviteFriends(false)}
                 className="bg-gray-800 border border-gray-700 text-white px-4 py-2 rounded-xl font-semibold hover:bg-gray-700 transition-colors"
               >
-                ปิด
+                Close
               </button>
             </div>
           </div>
@@ -498,7 +498,7 @@ function MonthBlock({ year, month, members, availability, currentUserId, onUpdat
   return (
     <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden mb-4">
       <div className="bg-gray-800 border-b border-gray-700 px-4 py-3">
-        <h3 className="font-bold text-white">{MONTHS_LONG[month]} {year + 543}</h3>
+        <h3 className="font-bold text-white">{MONTHS_EN_LONG[month]} {year + 543}</h3>
       </div>
 
       <div className="overflow-x-auto">
@@ -522,7 +522,7 @@ function MonthBlock({ year, month, members, availability, currentUserId, onUpdat
                     } ${isBestDay ? 'bg-green-500/10' : ''}`}
                   >
                     <div className="text-white font-bold">{d}</div>
-                    <div className="text-xs text-gray-500">{DAYS_SHORT[dow]}</div>
+                    <div className="text-xs text-gray-500">{DAYS_EN_SHORT[dow]}</div>
                     {members.length > 0 && (
                       <div className="mt-1 h-1 bg-gray-800 rounded-full overflow-hidden mx-auto" style={{ width: '80%' }}>
                         <div 
@@ -576,12 +576,12 @@ function MonthBlock({ year, month, members, availability, currentUserId, onUpdat
                           }`}
                         >
                           <option value="">—</option>
-                          <option value="available">ว่าง</option>
-                          <option value="unavailable">ไม่ว่าง</option>
-                          <option value="tentative">ดูก่อน</option>
-                          <option value="morning">ว่างแค่เช้า</option>
-                          <option value="afternoon">ว่างบ่าย</option>
-                          <option value="evening">ว่างเย็น</option>
+                          <option value="available">Available</option>
+                          <option value="unavailable">Not Available</option>
+                          <option value="tentative">Maybe</option>
+                          <option value="morning">Available Mornings</option>
+                          <option value="afternoon">Available Afternoon</option>
+                          <option value="evening">Available Evening</option>
                         </select>
                       ) : (
                         <div className={`px-2 py-1 rounded-lg text-xs font-semibold ${

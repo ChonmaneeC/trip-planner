@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
-const MONTHS_TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']
+const MONTHS_EN_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 export default function NewTripPage() {
   const [name, setName] = useState('')
@@ -24,7 +24,7 @@ export default function NewTripPage() {
       setSelectedMonths(selectedMonths.filter(m => !(m.year === year && m.month === month)))
     } else {
       if (selectedMonths.length >= 12) {
-        setError('เลือกได้สูงสุด 12 เดือน')
+        setError('You can only select up to 12 months')
         return
       }
       setSelectedMonths([...selectedMonths, { year, month }])
@@ -34,11 +34,11 @@ export default function NewTripPage() {
 
   async function createTrip() {
     if (!name.trim()) {
-      setError('ใส่ชื่อทริปด้วยนะ')
+      setError('Please enter a trip name')
       return
     }
     if (selectedMonths.length === 0) {
-      setError('เลือกอย่างน้อย 1 เดือน')
+      setError('Please select at least 1 month')
       return
     }
 
@@ -47,9 +47,9 @@ export default function NewTripPage() {
 
     try {
       const { data: { user } } = await supabase.auth.getUser()
-      if (!user) throw new Error('กรุณา login ก่อน')
+      if (!user) throw new Error('Please login first')
 
-      // สร้างทริป พร้อมบันทึกเดือนที่เลือก
+      // Create a trip and save the selected month.
       const { data: trip, error: tripError } = await supabase
         .from('trips')
         .insert({ 
@@ -68,7 +68,7 @@ export default function NewTripPage() {
       console.log('Created trip:', trip)
       console.log('Selected months saved:', trip.selected_months)
 
-      // เพิ่มตัวเองเป็นสมาชิก
+      // Add yourself as a member
       const { error: memberError } = await supabase
         .from('trip_members')
         .insert({ trip_id: trip.id, user_id: user.id })
@@ -83,7 +83,7 @@ export default function NewTripPage() {
       setLoading(false)
     } catch (err: any) {
       console.error('Create trip error:', err)
-      setError(err.message || 'เกิดข้อผิดพลาด')
+      setError(err.message || 'An error occurred while creating the trip. Please try again.')
       setLoading(false)
     }
   }
@@ -93,29 +93,29 @@ export default function NewTripPage() {
       <header className="border-b border-gray-800 bg-gray-900/50 backdrop-blur">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-4">
           <Link href="/dashboard" className="text-gray-400 hover:text-white transition-colors">
-            ← กลับ
+            ← Back
           </Link>
-          <h1 className="text-xl font-bold text-white">สร้างทริปใหม่</h1>
+          <h1 className="text-xl font-bold text-white">Create New Trip</h1>
         </div>
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-8">
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-6">
           <label className="block text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">
-            ชื่อทริป
+            Trip Name
           </label>
           <input
             type="text"
             value={name}
             onChange={e => setName(e.target.value)}
-            placeholder="เช่น ทริปเชียงใหม่ 🏔️"
+            placeholder="e.g., Chiang Mai Trip 🏔️"
             className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 outline-none focus:border-blue-500 transition-colors"
           />
         </div>
 
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-6">
           <label className="block text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">
-            📅 เลือกเดือนที่อาจไปเที่ยว
+            📅 Select Months You Might Visit
           </label>
 
           <div className="flex items-center justify-center gap-4 mb-4">
@@ -125,7 +125,7 @@ export default function NewTripPage() {
             >
               ‹
             </button>
-            <span className="text-white font-semibold">พ.ศ. {currentYear + 543}</span>
+            <span className="text-white font-semibold">Year {currentYear + 543}</span>
             <button
               onClick={() => setCurrentYear(currentYear + 1)}
               className="px-3 py-1 bg-gray-800 border border-gray-700 rounded-lg text-white hover:bg-gray-750 transition-colors"
@@ -135,7 +135,7 @@ export default function NewTripPage() {
           </div>
 
           <div className="grid grid-cols-4 gap-2">
-            {MONTHS_TH.map((month, idx) => {
+            {MONTHS_EN_SHORT.map((month, idx) => {
               const isSelected = selectedMonths.some(m => m.year === currentYear && m.month === idx)
               return (
                 <button
@@ -156,14 +156,14 @@ export default function NewTripPage() {
           {selectedMonths.length > 0 && (
             <div className="mt-4 p-3 bg-gray-800 border border-gray-700 rounded-lg">
               <div className="text-sm font-semibold text-gray-400 mb-2">
-                เลือกแล้ว {selectedMonths.length} เดือน:
+                Selected {selectedMonths.length} months:
               </div>
               <div className="flex flex-wrap gap-2">
                 {selectedMonths
                   .sort((a, b) => a.year !== b.year ? a.year - b.year : a.month - b.month)
                   .map((m, idx) => (
                     <span key={idx} className="text-xs bg-green-500/20 border border-green-500/30 text-green-400 rounded-full px-3 py-1">
-                      {MONTHS_TH[m.month]} {m.year + 543}
+                      {MONTHS_EN_SHORT[m.month]} {m.year + 543}
                     </span>
                   ))}
               </div>
@@ -182,23 +182,23 @@ export default function NewTripPage() {
             href="/dashboard"
             className="flex-1 bg-gray-800 border border-gray-700 text-white py-3 rounded-xl font-semibold hover:bg-gray-750 transition-colors text-center"
           >
-            ยกเลิก
+            Cancel
           </Link>
           <button
             onClick={createTrip}
             disabled={loading}
             className="flex-1 bg-gradient-to-r from-blue-500 to-indigo-500 text-white py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
           >
-            {loading ? 'กำลังสร้าง...' : 'สร้างทริป ✨'}
+            {loading ? 'Creating...' : 'Create Trip ✨'}
           </button>
         </div>
         {showSuccess && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
             <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 max-w-md w-full text-center animate-in">
               <div className="text-6xl mb-4">🎉</div>
-                <h2 className="text-2xl font-bold text-white mb-2">สร้างทริปสำเร็จ!</h2>
+                <h2 className="text-2xl font-bold text-white mb-2">Trip Created Successfully!</h2>
                 <p className="text-gray-400 mb-6">
-                  ทริปของคุณพร้อมแล้ว คุณสามารถเชิญเพื่อนเข้าร่วมได้เลย
+                  Your trip is ready! You can now invite friends to join.
                 </p>
                 <div className="flex gap-3">
                   <button
@@ -208,7 +208,7 @@ export default function NewTripPage() {
                     }}
                     className="flex-1 bg-gradient-to-r from-blue-500 to-indigo-500 text-white py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity"
                   >
-                    ไปที่ทริป →
+                    Go to Trip →
                   </button>
                 </div>
               </div>

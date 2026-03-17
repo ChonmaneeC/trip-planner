@@ -16,7 +16,7 @@ export default async function DashboardPage() {
     .eq('id', user.id)
     .single()
 
-  // โหลดทริปทั้งหมดที่เป็นสมาชิก
+  // Load all trips you are a member of (including those you own)
   const { data: memberTrips } = await supabase
     .from('trip_members')
     .select('trip_id')
@@ -35,7 +35,7 @@ export default async function DashboardPage() {
     myTrips = data || []
   }
 
-  // คำนวณ progress สำหรับแต่ละทริป
+  // Calculate progress for each trip
   const tripsWithProgress = await Promise.all(
     myTrips.map(async (trip: any) => {
       const { count: memberCount } = await supabase
@@ -68,7 +68,7 @@ export default async function DashboardPage() {
     })
   )
 
-  // โหลดการแจ้งเตือนที่ยังไม่ได้อ่าน
+  // Load unread notifications
   const { data: unreadNotifications } = await supabase
     .from('notifications')
     .select('id')
@@ -77,7 +77,7 @@ export default async function DashboardPage() {
 
   const unreadCount = unreadNotifications?.length || 0
 
-  // โหลดคำขอเป็นเพื่อนที่รอตอบ
+  // Loading friend requests that are awaiting a response
   const { data: friendRequests } = await supabase
     .from('friends')
     .select('id')
@@ -93,13 +93,13 @@ export default async function DashboardPage() {
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-2xl">🌴</span>
-            <h1 className="text-xl font-bold text-white">ไปเที่ยวกัน!</h1>
+            <h1 className="text-xl font-bold text-white">Let's plan a trip</h1>
           </div>
           <div className="flex items-center gap-4">
             <ThemeToggle />
             <Link href="/notifications" className="relative">
               <button className="text-sm text-gray-400 hover:text-white transition-colors flex items-center gap-2">
-                🔔 การแจ้งเตือน
+                🔔 Notification
                 {unreadCount > 0 && (
                   <span className="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
                     {unreadCount}
@@ -109,7 +109,7 @@ export default async function DashboardPage() {
             </Link>
             <Link href="/friends" className="relative">
               <button className="text-sm text-gray-400 hover:text-white transition-colors flex items-center gap-2">
-                👥 เพื่อน
+                👥 Friends
                 {pendingCount > 0 && (
                   <span className="bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
                     {pendingCount}
@@ -118,11 +118,11 @@ export default async function DashboardPage() {
               </button>
             </Link>
             <Link href="/settings" className="text-gray-400 text-sm hover:text-white transition-colors">
-              สวัสดี, {profile?.display_name || 'คุณ'}
+              Hello, {profile?.display_name || 'You'}
             </Link>
             <form action="/api/auth/logout" method="POST">
               <button className="text-sm text-gray-400 hover:text-white transition-colors">
-                ออกจากระบบ
+                Sign Out
               </button>
             </form>
           </div>
@@ -132,12 +132,12 @@ export default async function DashboardPage() {
       {/* Main */}
       <main className="max-w-6xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-white">ทริปของฉัน</h2>
+          <h2 className="text-2xl font-bold text-white">My Trips</h2>
           <Link
             href="/trips/new"
             className="bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-4 py-2 rounded-xl font-semibold hover:opacity-90 transition-opacity"
           >
-            + สร้างทริปใหม่
+            + Create New Trip
           </Link>
         </div>
 
@@ -145,20 +145,20 @@ export default async function DashboardPage() {
         {tripsWithProgress.length === 0 ? (
           <div className="text-center py-16">
             <div className="text-6xl mb-4">✈️</div>
-            <h3 className="text-xl font-semibold text-white mb-2">ยังไม่มีทริปเลย</h3>
-            <p className="text-gray-400 mb-6">สร้างทริปแรกของคุณกันเลย!</p>
+            <h3 className="text-xl font-semibold text-white mb-2">You don't have any trips yet</h3>
+            <p className="text-gray-400 mb-6">Create your first trip now!</p>
             <Link
               href="/trips/new"
               className="inline-block bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-opacity"
             >
-              + สร้างทริปใหม่
+              + Create New Trip
             </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {tripsWithProgress.map((trip: any) => (
               <div key={trip.id} className="bg-gray-900 border border-gray-800 rounded-2xl p-6 hover:border-gray-700 transition-all group relative">
-                {/* ปุ่มลบ - แสดงเฉพาะเจ้าของ */}
+                {/* Delete button - Show only to the owner */}
                 {trip.owner_id === user.id && (
                   <div className="absolute top-4 right-4">
                     <DeleteTripButton tripId={trip.id} tripName={trip.name} />
@@ -172,17 +172,17 @@ export default async function DashboardPage() {
                   
                   <div className="flex items-center gap-4 text-sm text-gray-400 mb-4">
                     <span className="flex items-center gap-1">
-                      👥 {trip.memberCount} คน
+                      👥 {trip.memberCount} people
                     </span>
                     <span className="flex items-center gap-1">
-                      {trip.owner_id === user.id ? '🔑 เจ้าของ' : '👤 สมาชิก'}
+                      {trip.owner_id === user.id ? '🔑 Owner' : '👤 Member'}
                     </span>
                   </div>
 
                   {/* Progress Bar */}
                   <div className="mb-3">
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="text-gray-500">ความคืบหน้า</span>
+                      <span className="text-gray-500">Progress</span>
                       <span className={`font-semibold ${
                         trip.progress === 100 ? 'text-green-400' :
                         trip.progress >= 50 ? 'text-yellow-400' :
@@ -204,7 +204,7 @@ export default async function DashboardPage() {
                   </div>
 
                   <div className="text-xs text-gray-500">
-                    สร้างเมื่อ {new Date(trip.created_at).toLocaleDateString('th-TH', { 
+                    Created on {new Date(trip.created_at).toLocaleDateString('th-TH', { 
                       year: 'numeric', 
                       month: 'short', 
                       day: 'numeric' 

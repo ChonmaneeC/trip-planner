@@ -1,37 +1,119 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🗺️ Trip Planner
 
-## Getting Started
+A modern collaborative trip planning platform that helps groups coordinate travel dates, manage budgets, and split expenses across multiple currencies.
 
-First, run the development server:
+**Built with Next.js 14, Supabase, and TypeScript**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## ✨ Key Features
+
+### 👥 Collaboration & Social
+- **Friend System** - Search and connect with friends via email
+- **Real-time Notifications** - Instant updates when trip details change
+- **Multi-user Trips** - Invite unlimited friends to plan together
+- **Democratic Voting** - Poll-based date selection with automatic conflict detection
+
+### 📅 Smart Scheduling
+- **6-Level Availability** - Mark yourself as available, unavailable, tentative, or specific time slots (morning/afternoon/evening)
+- **Multi-month Planning** - Plan trips spanning several months at once
+- **Visual Calendar** - Color-coded overview showing when everyone is free
+- **Best Days Detection** - Automatically highlights dates when all members are available
+- **Consecutive Date Finding** - System finds valid date ranges based on trip duration
+- **Conflict Warnings** - Visual alerts when voting results have availability issues
+
+### 💰 Advanced Budget Management
+- **Multi-currency Support** - Track expenses in 10+ major currencies (USD, EUR, JPY, THB, CNY, KRW, etc.)
+- **Flexible Base Currency** - Set any currency as your primary (not limited to one currency)
+- **Custom Exchange Rates** - Define your own conversion rates for accurate tracking
+- **Smart Bill Splitting**:
+  - Equal split across all participants
+  - Custom amounts per person with automatic calculation
+  - Item-level assignment (who ate what)
+- **Flexible VAT/Tax** - Manual percentage entry for different countries (0%, 7%, 10%, etc.)
+- **Category Organization** - Food, accommodation, transport, activities, shopping, and more
+- **Visual Progress** - Real-time spending tracker with budget alerts
+- **Export to Excel** - Download detailed reports with interactive charts (bar & pie)
+
+### 🎨 User Experience
+- **Dark/Light Themes** - Toggle with persistent user preference
+- **Fully Responsive** - Optimized for mobile, tablet, and desktop
+- **Trip Notes** - Collaborative markdown-like editor for planning
+- **Multiple Date Ranges** - Support non-consecutive trip dates
+- **Soft Delete** - Account deletion with data retention option
+
+## 🚀 Quick Start
+
+### Prerequisites
+- **Node.js** 18.0 or higher
+- **npm/yarn/pnpm** package manager
+- **Supabase account** (free tier available at [supabase.com](https://supabase.com))
+
+
+## 📦 Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| **Frontend** | Next.js 14 (App Router), React 18, TypeScript |
+| **Styling** | Tailwind CSS |
+| **Backend** | Supabase (PostgreSQL + Auth + Realtime) |
+| **Deployment** | Vercel |
+| **Charts** | Chart.js |
+
+## 🗄️ Database Schema
+
+```
+profiles (users)
+    ├── trips (owned trips)
+    ├── trip_members (joined trips)
+    ├── friends (connections)
+    ├── notifications (activity feed)
+    └── availability (date status)
+
+trips
+    ├── trip_members (participants)
+    ├── availability (all members)
+    ├── trip_polls (voting)
+    ├── poll_votes (responses)
+    ├── expenses (spending)
+    ├── split_bills (bill sharing)
+    └── finalized_dates (selected dates)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 📖 Usage Guide
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Creating Your First Trip
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Sign up with email and password
+2. Set display name in settings
+3. Add friends by searching their email
+4. Create a trip and invite friends
+5. Select months to check availability
+6. Mark your dates with availability status
+7. Create a poll for final date selection
+8. Vote and view results in real-time
+9. Finalize dates when everyone agrees
 
-## Learn More
+### Managing Expenses
 
-To learn more about Next.js, take a look at the following resources:
+1. Set base currency (USD, EUR, THB, etc.)
+2. Set exchange rate if needed
+3. Add expenses in any currency
+4. Split bills equally or custom
+5. Track spending vs. budget
+6. Export report with charts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🤝 Contributing
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+We welcome contributions!
 
-## Deploy on Vercel
+1. Fork the repository
+2. Create feature branch: `git checkout -b feature/amazing-feature`
+3. Commit changes: `git commit -m 'Add amazing feature'`
+4. Push to branch: `git push origin feature/amazing-feature`
+5. Open a Pull Request
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 🐛 Known Issues
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-"# trip-planner" 
+- Email notifications not yet implemented
+- In-app chat feature planned
+
+---
